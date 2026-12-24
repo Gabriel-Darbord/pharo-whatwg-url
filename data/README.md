@@ -11,14 +11,19 @@ These files are copies without a change. Each directory has the licence of its f
 
 These files of `urlpattern/` are not here:
 
-- `urlpattern-compare.tentative.any.js` and
+- `urlpattern-compare.tentative.any.js`,
+  `urlpattern-compare.tentative.https.any.js`,
+  `resources/urlpattern-compare-tests.tentative.js` and
   `resources/urlpattern-compare-test-data.json`, and
   `urlpattern-generate.tentative.any.js` and
   `resources/urlpattern-generate-test-data.json`: they test proposals that are
   not in the standard.
+- `urlpattern.https.any.js`: it runs the tests of `urlpattern.any.js` again, in
+  a page that a browser got over HTTPS.
 - `urlpattern-worker-shutdown-crash.html`: it checks that a browser does not
   crash, and it says nothing about a pattern.
-- `META.yml`: it names the reviewers.
+- `META.yml` and `WEB_FEATURES.yml`: they name the reviewers, and the feature of
+  the web that the tests are for.
 
 Three classes have data from other files in their generated methods:
 
