@@ -2,7 +2,7 @@
 I am a validation error of the URL Standard, by its name there. I say that the input is not as it should be written. Only some of me make the parser refuse the input: see #isFailure.
 
 ```
-(WhatwgUrl validationErrorsIn: 'https:\\example.org') first name >>> #'invalid-reverse-solidus'
+(WhatwgUrl validationErrorsIn: 'https://example.org\a') first name >>> #'invalid-reverse-solidus'
 ```
 
 - description says in a sentence what is wrong.

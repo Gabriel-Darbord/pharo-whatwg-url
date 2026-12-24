@@ -166,14 +166,15 @@ WhatwgPercentEncodeSet >> encode: aString [
 
 { #category : 'encoding' }
 WhatwgPercentEncodeSet >> encode: aString from: start to: stop [
-	"Standard, UTF-8 percent-encode, for a part of aString, which has no surrogate. Answer a ByteString."
+	"Standard, UTF-8 percent-encode, for a part of aString, which has no surrogate. Answer a ByteString. The part is copied first, so that the search ends with it: a path of many segments would take a time that grows with its square."
 
-	| first |
-	first := self indexIn: aString from: start.
-	first > stop ifTrue: [ ^ (aString copyFrom: start to: stop) asOctetString ].
+	| part first |
+	part := aString copyFrom: start to: stop.
+	first := self indexIn: part from: 1.
+	first > part size ifTrue: [ ^ part asOctetString ].
 	^ String streamContents: [ :out |
-			  out next: first - start putAll: aString startingAt: start.
-			  first to: stop do: [ :index | self encodeCodePoint: (aString at: index) asInteger on: out ] ]
+			  out next: first - 1 putAll: part startingAt: 1.
+			  first to: part size do: [ :index | self encodeCodePoint: (part at: index) asInteger on: out ] ]
 ]
 
 { #category : 'encoding' }

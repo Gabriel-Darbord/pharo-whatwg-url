@@ -154,6 +154,13 @@ WhatwgUrlTest >> testFromStringWithBaseSignals [
 		do: [ :error | self assert: error reason equals: #'missing-scheme-non-relative-URL' ]
 ]
 
+{ #category : 'tests - speed' }
+WhatwgUrlTest >> testManySegmentsTakeATimeThatGrowsWithTheLength [
+	"With a time that grows with its square, this takes minutes and passes the time limit of a test."
+
+	self assert: (WhatwgUrl parse: 'http://a/' , ('a/' repeat: 400000)) segments size equals: 400001
+]
+
 { #category : 'tests' }
 WhatwgUrlTest >> testParseAnswersNil [
 

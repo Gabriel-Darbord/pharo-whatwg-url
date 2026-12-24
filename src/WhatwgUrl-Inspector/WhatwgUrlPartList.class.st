@@ -32,13 +32,14 @@ WhatwgUrlPartList >> add: aName value: aString [
 
 { #category : 'private' }
 WhatwgUrlPartList >> addAuthority [
+	"The two arguments of the port have different names on purpose: with one name, Pharo 14 and 15 compile the second block to read the variable of the first."
 
 	self add: 'Scheme' value: url scheme.
 	url username ifNotEmpty: [ :username | self add: 'User name' value: (WhatwgPercentEncodeSet decode: username) ].
 	url password ifNotEmpty: [ :password | self add: 'Password' value: (WhatwgPercentEncodeSet decode: password) ].
 	url parsedHost ifNotNil: [ self addHost ].
 	url portNumber
-		ifNil: [ url portOrDefault ifNotNil: [ :port | self add: 'Port' value: port asString , ' (default)' ] ]
+		ifNil: [ url portOrDefault ifNotNil: [ :default | self add: 'Port' value: default asString , ' (default)' ] ]
 		ifNotNil: [ :port | self add: 'Port' value: port asString ]
 ]
 
