@@ -1,5 +1,102 @@
-# pharo-whatwg-url
+# The URL Standard in Pharo
 
-The URL Standard for Pharo: read, resolve and write URLs as browsers do, international host names included.
+[![CI](https://github.com/Gabriel-Darbord/pharo-whatwg-url/actions/workflows/ci.yml/badge.svg)](https://github.com/Gabriel-Darbord/pharo-whatwg-url/actions/workflows/ci.yml)
+[![Pharo](https://img.shields.io/badge/Pharo-13--15-%23aac9ff.svg)](https://github.com/pharo-project/Pharo)
 
-Nothing works yet.
+Read, resolve, change and write any address as browsers and Node do: the
+[URL Standard](https://url.spec.whatwg.org/), with international host names
+(UTS #46). All in Pharo, without a native library.
+
+```smalltalk
+(WhatwgUrl fromString: 'https://faß.ExAmPlE:443/a/../b c?q=1') asString >>> 'https://xn--fa-hia.example/b%20c?q=1'
+```
+
+## When you need it
+
+Use it when an address comes from somebody else: a link in a page, a redirect,
+a host to compare with a list of allowed hosts. Then your program must read
+the address as the program that opens it does.
+
+| Address | `WhatwgUrl` | `ZnUrl` |
+| --- | --- | --- |
+| `http://0x7f.1/` | `http://127.0.0.1/` | `http://0x7f.1/` |
+| `http://1.2.3.4.5/` | refused | `http://1.2.3.4.5/` |
+| `https://faß.ExAmPlE/` | `https://xn--fa-hia.example/` | an encoding error |
+| `http:\\x\y` | `http://x/y` | `/http:%5C%5Cx%5Cy` |
+| `http://example.com:80/` | `http://example.com/` | `http://example.com:80/` |
+
+`ZnUrl` is the right choice for the addresses that your program writes itself.
+It is in every image, the client and the server of Zinc work with it, and it
+builds an address from its parts. [With Zinc](docs/zinc.md) says how to go from
+one to the other.
+
+## Load it
+
+```smalltalk
+Metacello new
+	baseline: 'WhatwgUrl';
+	repository: 'github://Gabriel-Darbord/pharo-whatwg-url:main/src';
+	load
+```
+
+It needs Pharo 13 or later and no other project. The tests and their data are
+not loaded. For the smallest part, `load: 'Core'` has everything but the
+encodings of old pages, Zinc and the inspector.
+
+## Use it
+
+A string that is no address is an answer, in the form that you ask for:
+
+```smalltalk
+WhatwgUrl fromString: 'http://1.2.3.4.5/' ifError: [ :error | error name ] >>> #'IPv4-too-many-parts'
+```
+
+`fromString:` signals `WhatwgUrlParseError`, `parse:` answers `nil`, and
+`canParse:` answers a boolean.
+
+A link is read from the page that has it:
+
+```smalltalk
+((WhatwgUrl fromString: 'https://example.org/a/b') resolve: '../c?d#e') asString >>> 'https://example.org/c?d#e'
+```
+
+Each part can be read and set, and the query is a list too:
+
+```smalltalk
+| url |
+url := WhatwgUrl fromString: 'https://example.org/search?q=pharo'.
+url port: 8080.
+url searchParams append: 'lang' value: 'fr'.
+url asString >>> 'https://example.org:8080/search?q=pharo&lang=fr'
+```
+
+## What it does not do
+
+- It opens no connection and looks up no name. It does not say whether an
+  address is safe to open: a name can lead to any computer.
+- It does not say which part of a domain somebody can register: that needs the
+  Public Suffix List.
+- It does not warn about two names that look alike, such as `a` in Latin and in
+  Cyrillic.
+- It has no `URLPattern`, and no store for `blob:` addresses. These are in other
+  standards.
+- It changes nothing in the image: no method of `String` or `ZnUrl` is added.
+
+## Documentation
+
+- [Addresses](docs/addresses.md): read, refuse, resolve, change and compare.
+- [Hosts](docs/hosts.md): domains, international names, IPv4 and IPv6.
+- [Queries and forms](docs/queries.md): the query as a list, percent encoding,
+  and other encodings than UTF-8.
+- [With Zinc](docs/zinc.md): from a `ZnUrl` and back, and what is lost.
+- [Tests](docs/tests.md): the official suites, the comparison with Node, and
+  how to run them.
+- [Speed](docs/speed.md): a million addresses, long ones and hostile ones.
+- [New versions of the standards](docs/standards.md): which versions the
+  library follows, and how to take a new one.
+- [Changelog](CHANGELOG.md)
+
+## Licence
+
+The code has the [MIT licence](LICENSE). The test files and the tables of
+Unicode and of the Encoding Standard keep their own: see [data](data/README.md).
