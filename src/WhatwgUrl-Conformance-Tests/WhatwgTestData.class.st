@@ -52,24 +52,23 @@ WhatwgTestData class >> json: aPath [
 
 { #category : 'accessing' }
 WhatwgTestData class >> jsonWithSurrogates: aPath [
-	"The same for a file that has surrogates without the other half. STONJSON refuses some of them when they are escaped, and keeps them when they are not."
+	"The same for a file that has surrogates without the other half. STONJSON refuses some of them when they are escaped, and keeps them when they are not. The two halves of a pair are one character, as they are for JavaScript."
 
-	| parts text |
+	| parts text high |
 	parts := (self contentsOf: aPath) splitOn: '\u'.
 	text := String streamContents: [ :out |
 			        out nextPutAll: parts first.
 			        parts allButFirstDo: [ :each |
 					        | codePoint |
 					        codePoint := Integer readFrom: (each first: 4) radix: 16.
-					        (codePoint between: 16rD800 and: 16rDFFF)
-						        ifTrue: [
-								        out
-									        nextPut: (Character value: codePoint);
-									        nextPutAll: (each allButFirst: 4) ]
-						        ifFalse: [
-								        out
-									        nextPutAll: '\u';
-									        nextPutAll: each ] ] ].
+					        high ifNotNil: [
+							        (codePoint between: 16rDC00 and: 16rDFFF)
+								        ifTrue: [ codePoint := (high - 16rD800 bitShift: 10) + (codePoint - 16rDC00) + 16r10000 ]
+								        ifFalse: [ out nextPut: (Character value: high) ].
+							        high := nil ].
+					        ((codePoint between: 16rD800 and: 16rDBFF) and: [ each size = 4 ])
+						        ifTrue: [ high := codePoint ]
+						        ifFalse: [ self write: codePoint before: (each allButFirst: 4) on: out ] ] ].
 	^ (STONJSON fromString: text) reject: [ :each | each isString ]
 ]
 
@@ -86,4 +85,20 @@ WhatwgTestData class >> monticelloDirectories [
 	^ self package mcWorkingCopy repositoryGroup repositories
 		  select: [ :each | each isKindOf: MCDirectoryRepository ]
 		  thenCollect: [ :each | each directory ]
+]
+
+{ #category : 'private' }
+WhatwgTestData class >> write: aCodePoint before: aString on: out [
+	"A character that JSON has to escape stays escaped."
+
+	aCodePoint < 16rD800
+		ifTrue: [
+				out nextPutAll: '\u'.
+				aCodePoint
+					printOn: out
+					base: 16
+					length: 4
+					padded: true ]
+		ifFalse: [ out nextPut: (Character value: aCodePoint) ].
+	out nextPutAll: aString
 ]
