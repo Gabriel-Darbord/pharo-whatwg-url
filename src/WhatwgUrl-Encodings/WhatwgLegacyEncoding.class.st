@@ -35,6 +35,12 @@ WhatwgLegacyEncoding class >> instances [
 	^ instances ifNil: [ instances := Dictionary new ]
 ]
 
+{ #category : 'testing' }
+WhatwgLegacyEncoding class >> isAbstract [
+
+	^ self == WhatwgLegacyEncoding
+]
+
 { #category : 'accessing' }
 WhatwgLegacyEncoding class >> labelsByName [
 	"Encoding Standard, names and labels: answer an array for each encoding that I write, with its name and then its labels."

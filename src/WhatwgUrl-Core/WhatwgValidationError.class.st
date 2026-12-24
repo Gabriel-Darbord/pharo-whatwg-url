@@ -81,7 +81,7 @@ WhatwgValidationError class >> names [
 	^ Descriptions keys
 ]
 
-{ #category : 'accessing' }
+{ #category : 'initialization' }
 WhatwgValidationError >> beFailure [
 
 	failure := true

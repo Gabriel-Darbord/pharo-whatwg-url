@@ -92,7 +92,7 @@ WhatwgUrlParser >> afterPath [
 			 ifFalse: [ #fragmentState ])
 ]
 
-{ #category : 'input' }
+{ #category : 'accessing' }
 WhatwgUrlParser >> at: anIndex [
 
 	^ anIndex <= size ifTrue: [ input at: anIndex ]
