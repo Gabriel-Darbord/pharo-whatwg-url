@@ -31,8 +31,15 @@ WhatwgRegExpBranch >> loops: someLoops firstState: anInteger [
 
 { #category : 'states' }
 WhatwgRegExpBranch >> stateAt: aPosition on: aMatcher [
+	"I am sent for each step, so there is no block here: it would fill the memory with garbage."
 
-	^ firstState + (loops inject: 0 into: [ :state :each | state * each turnStateCount + (each turnStateAt: aPosition on: aMatcher) ])
+	| state |
+	state := 0.
+	1 to: loops size do: [ :index |
+			| loop |
+			loop := loops at: index.
+			state := state * loop turnStateCount + (loop turnStateAt: aPosition on: aMatcher) ].
+	^ firstState + state
 ]
 
 { #category : 'states' }
