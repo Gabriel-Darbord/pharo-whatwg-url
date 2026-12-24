@@ -56,5 +56,8 @@ An address with an opaque path, such as `data:,x`, does not fit into a `ZnUrl`.
 `asZnUrl` signals an error for it. The exceptions are `mailto:` and `telnet:`,
 which `ZnUrl` knows.
 
+Zinc limits how many different names a query can have. For a query with more,
+`asZnUrl` signals the error of Zinc, `ZnTooManyDictionaryEntries`.
+
 `ZnUrl` writes the brackets of an IPv6 host as `%5B` and `%5D`. `fromZnUrl:`
 reads such a host well.

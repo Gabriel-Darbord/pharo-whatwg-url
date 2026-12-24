@@ -6,6 +6,7 @@ I measure how long WhatwgUrl takes, beside ZnUrl. I answer a table in Markdown f
 - The common addresses are 1,000 different ones of each kind, read again and again: rounds times. With the 1,000 rounds of the start, that is a million.
 - The long addresses are ordinary, but have a million characters.
 - The hostile addresses are made to be slow: each repeats what costs a parser most. I measure two lengths, one four times the other. When the time of the second is about four times the first, the time grows with the length and no more.
+- For the long and the hostile addresses, the time includes the query as a list, because ZnUrl always reads it.
 - limit is the time after which I stop one measure.
 
 Run me alone on the computer. A time is the best of three.
@@ -86,7 +87,16 @@ WhatwgBenchmark >> hostileAddresses [
 			  [ :size | 'http://' , (beh , joiner repeat: size // 2) , beh , '/' ] }.
 		  {
 			  'An IPv4 number of many digits'.
-			  [ :size | 'http://' , (String new: size withAll: $9) , '/' ] } }
+			  [ :size | 'http://' , (String new: size withAll: $9) , '/' ] }.
+		  {
+			  'A query of plus signs'.
+			  [ :size | 'http://a/?' , (String new: size withAll: $+) ] }.
+		  {
+			  'A query of percent signs'.
+			  [ :size | 'http://a/?' , (String new: size withAll: $%) ] }.
+		  {
+			  'A query of one name, again and again'.
+			  [ :size | 'http://a/?' , ('a=+&' repeat: size // 4) ] } }
 ]
 
 { #category : 'initialization' }
@@ -141,10 +151,11 @@ WhatwgBenchmark >> millisecondsOf: aBlock [
 
 { #category : 'measuring' }
 WhatwgBenchmark >> millisecondsToRead: aString withZinc: aBoolean [
+	"A ZnUrl always reads the query as a list."
 
 	^ self millisecondsOf: (aBoolean
 			   ifTrue: [ [ aString asZnUrl ] ]
-			   ifFalse: [ [ WhatwgUrl parse: aString ] ])
+			   ifFalse: [ [ (WhatwgUrl parse: aString) ifNotNil: [ :url | url searchParams ] ] ])
 ]
 
 { #category : 'reporting' }
@@ -162,7 +173,7 @@ WhatwgBenchmark >> report [
 WhatwgBenchmark >> report: anArray sizes: sizes on: out [
 	"A table of the time to read each address of anArray, at each of the sizes."
 
-	out nextPutAll: '| Read once |'.
+	out nextPutAll: '| Read once, with the query as a list |'.
 	#( '' ', `ZnUrl`' ) do: [ :reader |
 			sizes do: [ :size |
 					out

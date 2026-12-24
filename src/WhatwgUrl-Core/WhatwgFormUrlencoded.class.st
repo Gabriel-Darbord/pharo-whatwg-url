@@ -18,9 +18,13 @@ Class {
 
 { #category : 'parsing' }
 WhatwgFormUrlencoded class >> decode: aByteArray [
-	"A plus sign is a space."
+	"A plus sign is a space. #copyReplaceAll:with: would take a time that grows with the square of the number of plus signs."
 
-	^ WhatwgUtf8Encoding decode: (WhatwgPercentEncodeSet decodeBytes: (aByteArray copyReplaceAll: #[ 43 ] with: #[ 32 ]))
+	| bytes |
+	bytes := aByteArray copy
+		         replaceAll: $+ asInteger with: Character space asInteger;
+		         yourself.
+	^ WhatwgUtf8Encoding decode: (WhatwgPercentEncodeSet decodeBytes: bytes)
 ]
 
 { #category : 'parsing' }

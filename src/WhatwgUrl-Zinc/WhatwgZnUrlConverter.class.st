@@ -19,6 +19,8 @@ ZnUrl keeps each part decoded and writes it again in its own way. So this is los
 ZnUrl writes the brackets of an IPv6 host as %5B and %5D. #fromZnUrl: reads such a host well.
 
 An address with an opaque path, such as data:,x, does not fit into a ZnUrl: I signal an error. The exceptions are mailto: and telnet:, which ZnUrl knows.
+
+Zinc limits how many different names a query can have. For more, ZnUrl signals ZnTooManyDictionaryEntries, and so do I.
 "
 Class {
 	#name : 'WhatwgZnUrlConverter',

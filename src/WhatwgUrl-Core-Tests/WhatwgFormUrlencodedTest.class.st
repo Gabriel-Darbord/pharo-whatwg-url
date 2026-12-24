@@ -8,6 +8,15 @@ Class {
 	#package : 'WhatwgUrl-Core-Tests'
 }
 
+{ #category : 'tests - speed' }
+WhatwgFormUrlencodedTest >> testManyPlusSignsTakeATimeThatGrowsWithTheLength [
+	"With a time that grows with its square, this takes minutes and passes the time limit of a test."
+
+	self
+		assert: (WhatwgFormUrlencoded parse: 'q=' , (String new: 1000000 withAll: $+)) asArray
+		equals: { ('q' -> (String new: 1000000 withAll: Character space)) }
+]
+
 { #category : 'tests' }
 WhatwgFormUrlencodedTest >> testParse [
 
@@ -28,6 +37,15 @@ WhatwgFormUrlencodedTest >> testParseBytes [
 		assert: (WhatwgFormUrlencoded parseBytes: #[ 97 61 226 37 56 50 37 65 67 ]) asArray
 		equals: { ('a' -> (self unicode: '\u20AC')) }.
 	self assert: (WhatwgFormUrlencoded parseBytes: #[ 97 61 255 ]) asArray equals: { ('a' -> (self unicode: '\uFFFD')) }
+]
+
+{ #category : 'tests' }
+WhatwgFormUrlencodedTest >> testParseBytesLeavesItsArgument [
+
+	| bytes |
+	bytes := 'a+b=c+d' asByteArray.
+	self assert: (WhatwgFormUrlencoded parseBytes: bytes) asArray equals: { ('a b' -> 'c d') }.
+	self assert: bytes equals: 'a+b=c+d' asByteArray
 ]
 
 { #category : 'tests' }
