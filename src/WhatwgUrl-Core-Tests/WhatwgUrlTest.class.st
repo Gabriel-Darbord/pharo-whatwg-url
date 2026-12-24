@@ -144,6 +144,18 @@ WhatwgUrlTest >> testFromStringSignals [
 ]
 
 { #category : 'tests' }
+WhatwgUrlTest >> testFromStringWithARefusedBaseBlamesTheBase [
+
+	[
+		WhatwgUrl fromString: 'https://ok.example/' base: 'nonsense'.
+		self fail ]
+		on: WhatwgUrlParseError
+		do: [ :error |
+				self assert: error input equals: 'nonsense'.
+				self assert: (error messageText includesSubstring: 'nonsense') ]
+]
+
+{ #category : 'tests' }
 WhatwgUrlTest >> testFromStringWithBaseSignals [
 
 	self should: [ WhatwgUrl fromString: 'a' base: 'mailto:a@b' ] raise: WhatwgUrlParseError.

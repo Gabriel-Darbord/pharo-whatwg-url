@@ -31,6 +31,13 @@ The error knows the input and why it was refused:
 [ WhatwgUrl fromString: 'https://example.org:99999/' ] on: WhatwgUrlParseError do: [ :error | error reason ] >>> #'port-out-of-range'
 ```
 
+When the base is a string that is no address, the input of the error is the
+base:
+
+```smalltalk
+[ WhatwgUrl fromString: '/c' base: 'nonsense' ] on: WhatwgUrlParseError do: [ :error | error input ] >>> 'nonsense'
+```
+
 ## Validation errors
 
 The standard accepts many strings that are not well written, and gives a name

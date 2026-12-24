@@ -58,6 +58,15 @@ Class {
 	#tag : 'Url'
 }
 
+{ #category : 'private' }
+WhatwgUrl class >> baseFrom: aUrlOrString [
+	"Answer an address, or nil without a base. Signal WhatwgUrlParseError for a string that is no address."
+
+	^ aUrlOrString isString
+		  ifTrue: [ self fromString: aUrlOrString ]
+		  ifFalse: [ aUrlOrString ]
+]
+
 { #category : 'testing' }
 WhatwgUrl class >> canParse: aString [
 	"Standard, the static method canParse(url)."
@@ -88,9 +97,9 @@ WhatwgUrl class >> fromString: aString [
 
 { #category : 'instance creation' }
 WhatwgUrl class >> fromString: aString base: aUrlOrString [
-	"The same as #fromString:, but aString can be relative to a base address, or nil."
+	"The same as #fromString:, but aString can be relative to a base address, or nil. When the base is refused, the error is about the base."
 
-	^ self fromString: aString base: aUrlOrString ifError: [ :error | self signalError: error for: aString ]
+	^ self fromString: aString base: (self baseFrom: aUrlOrString) ifError: [ :error | self signalError: error for: aString ]
 ]
 
 { #category : 'instance creation' }
@@ -181,9 +190,7 @@ WhatwgUrl class >> validationErrorsIn: aString base: aUrlOrString [
 	"The errors of the base are not in the answer. Signal WhatwgUrlParseError when it is no address."
 
 	| base errors |
-	base := aUrlOrString isString
-		        ifTrue: [ self fromString: aUrlOrString ]
-		        ifFalse: [ aUrlOrString ].
+	base := self baseFrom: aUrlOrString.
 	errors := OrderedCollection new.
 	WhatwgUrlParser new
 		recordErrorsIn: errors;
