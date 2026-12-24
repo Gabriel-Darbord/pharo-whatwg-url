@@ -178,6 +178,13 @@ WhatwgUrl class >> signalError: aValidationError for: aString [
 		  signal
 ]
 
+{ #category : 'accessing' }
+WhatwgUrl class >> specialSchemes [
+	"Standard, special scheme."
+
+	^ DefaultPorts keys
+]
+
 { #category : 'validation' }
 WhatwgUrl class >> validationErrorsIn: aString [
 	"Answer all the validation errors of the standard that aString has, in the order in which the parser finds them. When the last one is a failure, aString is no address. An empty collection says that aString is a valid URL string."
