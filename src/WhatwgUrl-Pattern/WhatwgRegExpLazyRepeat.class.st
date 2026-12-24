@@ -14,6 +14,7 @@ WhatwgRegExpLazyRepeat >> executeOn: aMatcher [
 
 	| start lowest |
 	start := aMatcher position.
+	(self isTriedFrom: start on: aMatcher) ifTrue: [ ^ nil ].
 	lowest := start + minimum.
 	(self readFrom: start upTo: (lowest min: aMatcher size + 1) on: aMatcher) = lowest ifFalse: [ ^ nil ].
 	^ self goOnFrom: lowest upTo: (self lastFrom: start on: aMatcher) on: aMatcher

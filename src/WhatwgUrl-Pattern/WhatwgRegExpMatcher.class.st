@@ -27,6 +27,13 @@ Class {
 	#tag : 'RegExp'
 }
 
+{ #category : 'constants' }
+WhatwgRegExpMatcher class >> largestTable [
+	"Answer how many bytes the memory of the states can have with one byte for each of them."
+
+	^ 16000000
+]
+
 { #category : 'instance creation' }
 WhatwgRegExpMatcher class >> on: aString registers: aRegisterCount states: aStateCountOrNil [
 
@@ -34,10 +41,14 @@ WhatwgRegExpMatcher class >> on: aString registers: aRegisterCount states: aStat
 ]
 
 { #category : 'constants' }
-WhatwgRegExpMatcher class >> stepLimitFor: aSize [
-	"Answer how many steps a match against a text of aSize characters can take. It is much more than any match needs that remembers its states."
+WhatwgRegExpMatcher class >> stepLimitFor: aSize states: aStateCountOrNil [
+	"Answer how many steps a match against a text of aSize characters can take. When the memory has a place for each state, no state is tried twice, and a pattern without a regular expression takes about 5 steps for each: 10 are enough. When it has not, or when there is no memory, the steps could go on without an end."
 
-	^ 1000000 + (100 * aSize)
+	| stepsForEachCharacter |
+	stepsForEachCharacter := (aStateCountOrNil isNotNil and: [ aStateCountOrNil * (aSize + 1) <= self largestTable ])
+		                         ifTrue: [ 100 max: 10 * aStateCountOrNil ]
+		                         ifFalse: [ 100 ].
+	^ 1000000 + (stepsForEachCharacter * aSize)
 ]
 
 { #category : 'constants' }
@@ -229,7 +240,7 @@ WhatwgRegExpMatcher >> setInput: aString registerCount: aRegisterCount stateCoun
 	stateCount := aStateCountOrNil.
 	remembers := false.
 	memoryStart := self class stepsBeforeMemoryFor: size.
-	limit := self class stepLimitFor: size
+	limit := self class stepLimitFor: size states: stateCount
 ]
 
 { #category : 'private' }
@@ -249,13 +260,15 @@ WhatwgRegExpMatcher >> size [
 
 { #category : 'private' }
 WhatwgRegExpMatcher >> startMemory [
-	"One byte for each state is the fastest. When there are too many of them, only those that I come to have a place."
+	"One byte for each state is the fastest. When there are too many of them, only those that I come to have a place. A look starts a memory each time, so the time to make the bytes counts as steps too."
 
 	| count |
 	count := stateCount * (size + 1).
-	isSparse := count > 4000000.
+	isSparse := count > self class largestTable.
 	visited := isSparse
 		           ifTrue: [ Set new ]
-		           ifFalse: [ ByteArray new: count ].
+		           ifFalse: [
+				           self countSteps: count // 16.
+				           ByteArray new: count ].
 	remembers := true
 ]

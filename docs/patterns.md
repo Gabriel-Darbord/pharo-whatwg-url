@@ -279,25 +279,39 @@ values of the groups after it move by one place, as in browsers. Write
 `hasRegExpGroups` says whether a pattern has a regular expression. Some users of
 patterns, such as service workers, do not accept those.
 
-An address is in ASCII after it is read, except the text of an opaque path in
-some cases, so a class such as `\p{L}` rarely sees more than ASCII letters. Test
-for `%C3%A9` or for `xn--`, not for `é`.
+An address is in ASCII after it is read, the text of an opaque path too. So a
+class such as `\p{L}` sees only ASCII letters. Test for `%C3%A9` or for `xn--`,
+not for `é`.
 
 ## Limits
 
 A regular expression can need a time that doubles with each character: `(?:a+)+b`
 is the usual example. The engine remembers which attempts failed, so that it
-makes none twice. The time then grows with the length of the address. This is
-for every pattern without a regular expression, and for most with one.
+makes none twice. The time then grows with the length of the address multiplied
+by the length of the pattern, and no more. This is for every pattern without a
+regular expression, and for most with one.
 
-Three things cannot be remembered so: a back reference, a look at the rest that
-is repeated, and large counts in a repeat of a repeat. There the engine counts
-its steps. After a million steps, and a hundred more for each character, it
-gives up and signals a `WhatwgRegExpLimitError`. This is no answer: it is not
-known whether the address matches. The standard has no such limit.
+The engine also counts its steps. After too many it gives up and signals a
+`WhatwgRegExpLimitError`. This is no answer: it is not known whether the address
+matches. The standard has no such limit.
+
+The limit is a million steps, and a hundred more for each character. It is
+higher for a pattern with many parts, as long as the engine has the place to
+remember all its attempts: 16 million of them. Their number is the number of
+characters in the part of the address, multiplied by the number of choices in
+the pattern. A star, a name, or a group in braces with `?`, `*` or `+` is one to
+four choices.
+
+So these can reach the limit:
+
+- a back reference, a look at the rest that is repeated, and large counts in a
+  repeat of a repeat. A short address can be enough;
+- any pattern, also without a regular expression, when it needs more than those
+  16 million attempts: a hundred stars and an address of 200,000 characters, for
+  example.
 
 When patterns come from somebody else, handle this error, and check the length
-of the addresses first. [Speed](speed.md) has the measures.
+of the patterns and of the addresses first. [Speed](speed.md) has the measures.
 
 ## Compared with other implementations
 

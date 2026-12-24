@@ -16,6 +16,7 @@ WhatwgRegExpGreedyRepeat >> executeOn: aMatcher [
 	start := aMatcher position.
 	lowest := start + minimum.
 	(maximum isNil and: [ aMatcher remembers ]) ifTrue: [ ^ self executeRememberingFrom: start on: aMatcher ].
+	(self isTriedFrom: start on: aMatcher) ifTrue: [ ^ nil ].
 	highest := self readFrom: start upTo: (self lastFrom: start on: aMatcher) on: aMatcher.
 	aMatcher position: highest.
 	highest < lowest ifTrue: [ ^ nil ].

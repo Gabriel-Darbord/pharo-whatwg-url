@@ -41,9 +41,16 @@ WhatwgRegExpRepeat >> followers [
 
 { #category : 'private' }
 WhatwgRegExpRepeat >> isTried: aPosition on: aMatcher [
-	"When there is a maximum, how far I can go depends on where I started. So I remember nothing."
+	"When there is a maximum, how far I can go depends on where I started. Then isTriedFrom:on: is the one to ask."
 
 	^ maximum isNil and: [ self isTriedAt: aPosition on: aMatcher ]
+]
+
+{ #category : 'private' }
+WhatwgRegExpRepeat >> isTriedFrom: aPosition on: aMatcher [
+	"Did I already start from this place, in vain? Without a maximum I remember each place that I come to instead."
+
+	^ maximum isNotNil and: [ self isTriedAt: aPosition on: aMatcher ]
 ]
 
 { #category : 'private' }

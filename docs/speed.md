@@ -77,10 +77,10 @@ of this alone. When the program has a `WhatwgUrl` already, give it to `test:`.
 
 | Pattern | 1000 compilations | 100000 addresses, read | `test:` | `exec:` |
 | --- | --: | --: | --: | --: |
-| A path with one name | 141 ms | 189 ms | 523 ms | 799 ms |
-| A whole address, with a star and an optional name | 242 ms | 250 ms | 645 ms | 915 ms |
-| An international host and a query | 234 ms | 692 ms | 1.0 s | 1.2 s |
-| A regular expression | 169 ms | 195 ms | 544 ms | 827 ms |
+| A path with one name | 170 ms | 223 ms | 619 ms | 831 ms |
+| A whole address, with a star and an optional name | 257 ms | 263 ms | 649 ms | 912 ms |
+| An international host and a query | 235 ms | 704 ms | 1.0 s | 1.3 s |
+| A regular expression | 182 ms | 215 ms | 571 ms | 874 ms |
 
 The next addresses match until their last character. This is the worst case for a
 pattern, because it tries every other way before it says no. The memory is all
@@ -89,15 +89,16 @@ again before the end.
 
 | Path that does not match | Pattern | 50000 characters | Memory | 200000 characters | Memory |
 | --- | --- | --: | --: | --: | --: |
-| A star, then an end that is missing | `/*/end` | 11 ms | 19 MB | 45 ms | 76 MB |
-| A repeated name, then an end that is missing | `/:name*/end` | 16 ms | 26 MB | 67 ms | 101 MB |
-| Four stars | `/*-*-*-*x` | 41 ms | 369 kB | 163 ms | 2 MB |
-| Two repeated names, one after the other | `/{:a}*{:b}*x` | 83 ms | 13 MB | 332 ms | 52 MB |
-| A repeat in a repeat | `/((?:a+)+)b` | 34 ms | 366 kB | 137 ms | 2 MB |
-| Two ways for each character | `/((?:a\|a)*)b` | 49 ms | 13 MB | 197 ms | 52 MB |
-| A look at the rest, again and again: given up | `/((?:(?=a*b)a\|a)*)b` | 26 ms | 327 kB | 95 ms | 2 MB |
+| A star, then an end that is missing | `/*/end` | 11 ms | 19 MB | 48 ms | 76 MB |
+| A repeated name, then an end that is missing | `/:name*/end` | 16 ms | 26 MB | 64 ms | 101 MB |
+| Four stars | `/*-*-*-*x` | 39 ms | 366 kB | 155 ms | 2 MB |
+| Sixteen stars | `/*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*x` | 178 ms | 2 MB | 704 ms | 4 MB |
+| Two repeated names, one after the other | `/{:a}*{:b}*x` | 78 ms | 13 MB | 360 ms | 52 MB |
+| A repeat in a repeat | `/((?:a+)+)b` | 34 ms | 369 kB | 137 ms | 2 MB |
+| Two ways for each character | `/((?:a\|a)*)b` | 49 ms | 13 MB | 236 ms | 52 MB |
+| A look at the rest, again and again: given up | `/((?:(?=a*b)a\|a)*)b` | 28 ms | 325 kB | 99 ms | 2 MB |
 | A back reference in a repeat: given up | `/((?:(?<x>a*)\k<x>)*)b` | 3 ms | 13 MB | 12 ms | 43 MB |
-| Two counted repeats of 50: given up | `/((?:(?:a\|aa){1,50}){1,50})b` | 1.9 s | 48 MB | 6.1 s | 213 MB |
+| Two counted repeats of 50: given up | `/((?:(?:a\|aa){1,50}){1,50})b` | 2.0 s | 48 MB | 6.1 s | 213 MB |
 
 "Given up" is a `WhatwgRegExpLimitError`: see [Limits](patterns.md#limits). The
 time and the memory of every row grow with the length and no more.

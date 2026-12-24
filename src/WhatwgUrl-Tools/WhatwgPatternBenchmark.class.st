@@ -96,11 +96,12 @@ WhatwgPatternBenchmark >> nearMisses [
 	"Answer an array for each: its name, the pattern of the path, the text that is repeated, and whether the match ends with an answer."
 
 	^ #( #( 'A star, then an end that is missing' '/*/end' 'a/' true ) #( 'A repeated name, then an end that is missing'
-	        '/:name*/end' 'a/' true ) #( 'Four stars' '/*-*-*-*x' '-' true ) #( 'Two repeated names, one after the other'
-	        '/{:a}*{:b}*x' 'a' true ) #( 'A repeat in a repeat' '/((?:a+)+)b' 'a' true )
-	     #( 'Two ways for each character' '/((?:a|a)*)b' 'a' true ) #( 'A look at the rest, again and again: given up'
-	        '/((?:(?=a*b)a|a)*)b' 'a' false ) #( 'A back reference in a repeat: given up' '/((?:(?<x>a*)\k<x>)*)b'
-	        'a' false ) #( 'Two counted repeats of 50: given up' '/((?:(?:a|aa){1,50}){1,50})b' 'a' false ) )
+	        '/:name*/end' 'a/' true ) #( 'Four stars' '/*-*-*-*x' '-' true ) #( 'Sixteen stars' '/*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*x'
+	        'a' true ) #( 'Two repeated names, one after the other' '/{:a}*{:b}*x' 'a' true )
+	     #( 'A repeat in a repeat' '/((?:a+)+)b' 'a' true ) #( 'Two ways for each character' '/((?:a|a)*)b' 'a' true )
+	     #( 'A look at the rest, again and again: given up' '/((?:(?=a*b)a|a)*)b' 'a' false )
+	     #( 'A back reference in a repeat: given up' '/((?:(?<x>a*)\k<x>)*)b' 'a' false )
+	     #( 'Two counted repeats of 50: given up' '/((?:(?:a|aa){1,50}){1,50})b' 'a' false ) )
 ]
 
 { #category : 'reporting' }
