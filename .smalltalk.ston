@@ -1,0 +1,19 @@
+SmalltalkCISpec {
+  #loading : [
+    SCIMetacelloLoadSpec {
+      #baseline : 'WhatwgUrl',
+      #directory : 'src',
+      #load : [ 'Tests' ],
+      #platforms : [ #pharo ]
+    }
+  ],
+  #testing : {
+    #packages : [
+      'WhatwgUrl-Core-Tests',
+      'WhatwgUrl-Encodings-Tests',
+      'WhatwgUrl-Zinc-Tests',
+      'WhatwgUrl-Inspector-Tests',
+      'WhatwgUrl-Conformance-Tests'
+    ]
+  }
+}

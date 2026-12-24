@@ -5,7 +5,7 @@ I say what to load for the URL Standard in Pharo.
 - Encodings: the other encodings that the query of an address can have.
 - Zinc: from a ZnUrl and back.
 - Inspector: the pane that shows the parts of an address.
-- Tools: what writes the methods with the tables, for a new version of Unicode.
+- Tools: what writes the methods with the tables, for a new version of Unicode, the comparison with Node, and the measures of speed.
 - Tests: all the packages with their tests. The tests of the official suites read the directory data/ of the repository.
 
 default is all but Tools and Tests.
@@ -33,7 +33,7 @@ BaselineOfWhatwgUrl >> baseline: spec [
 				package: 'WhatwgUrl-Zinc-Tests' with: [ spec requires: #( 'WhatwgUrl-Zinc' 'WhatwgUrl-Core-Tests' ) ];
 				package: 'WhatwgUrl-Inspector-Tests' with: [ spec requires: #( 'WhatwgUrl-Inspector' 'WhatwgUrl-Core-Tests' ) ];
 				package: 'WhatwgUrl-Conformance-Tests'
-				with: [ spec requires: #( 'WhatwgUrl-Encodings' 'WhatwgUrl-Zinc' 'WhatwgUrl-Core-Tests' ) ].
+				with: [ spec requires: #( 'WhatwgUrl-Encodings' 'WhatwgUrl-Zinc' 'WhatwgUrl-Tools' 'WhatwgUrl-Core-Tests' ) ].
 			spec
 				group: 'default' with: #( 'Core' 'Encodings' 'Zinc' 'Inspector' );
 				group: 'Core' with: #( 'WhatwgUrl-Core' );

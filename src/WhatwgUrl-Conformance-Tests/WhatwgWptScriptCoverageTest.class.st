@@ -14,12 +14,15 @@ WhatwgWptScriptCoverageTest >> carriedOver [
 
 	| titles |
 	titles := Dictionary new.
-	WhatwgWptScriptTest allSubclassesDo: [ :class |
-			class methodsDo: [ :method |
-					method pragmas do: [ :each |
-							each selector = #wpt:title: ifTrue: [
-								(titles at: each arguments first ifAbsentPut: [ OrderedCollection new ]) add: each arguments second ] ] ] ].
+	self pragmasDo: [ :each | (titles at: each arguments first ifAbsentPut: [ OrderedCollection new ]) add: each arguments second ].
 	^ titles
+]
+
+{ #category : 'private' }
+WhatwgWptScriptCoverageTest >> cellOf: aTitle [
+
+	aTitle ifEmpty: [ ^ '(no title)' ].
+	^ '`' , (aTitle copyReplaceAll: '|' with: '\|') , '`'
 ]
 
 { #category : 'private' }
@@ -28,6 +31,33 @@ WhatwgWptScriptCoverageTest >> filesOverJson [
 
 	^ #( 'IdnaTestV2.any.js' 'IdnaTestV2-removed.any.js' 'percent-encoding.window.js' 'toascii.window.js' 'url-constructor.any.js'
 	     'url-origin.any.js' 'url-setters.any.js' )
+]
+
+{ #category : 'private' }
+WhatwgWptScriptCoverageTest >> pragmasDo: aBlock [
+
+	WhatwgWptScriptTest allSubclassesDo: [ :class |
+		class methodsDo: [ :method | method pragmas select: [ :each | each selector = #wpt:title: ] thenDo: aBlock ] ]
+]
+
+{ #category : 'private' }
+WhatwgWptScriptCoverageTest >> table [
+	"Answer the rows in Markdown that say which method carries over each test."
+
+	| rows |
+	rows := OrderedCollection new.
+	self pragmasDo: [ :pragma |
+			rows add: (String streamContents: [ :out |
+						 out nextPutAll: '| `'.
+						 out nextPutAll: pragma arguments first.
+						 out nextPutAll: '` | '.
+						 out nextPutAll: (self cellOf: pragma arguments second).
+						 out nextPutAll: ' | `'.
+						 out nextPutAll: pragma method methodClass name.
+						 out nextPutAll: '>>#'.
+						 out nextPutAll: pragma method selector.
+						 out nextPutAll: '` |' ]) ].
+	^ String lf join: rows sorted
 ]
 
 { #category : 'tests' }
@@ -52,6 +82,15 @@ WhatwgWptScriptCoverageTest >> testEveryTestIsCarriedOver [
 			self assert: titles size equals: expected size.
 			count := count + titles size ].
 	self assert: count equals: 101
+]
+
+{ #category : 'tests' }
+WhatwgWptScriptCoverageTest >> testTheListOfTheDocumentation [
+	"When it fails, put the answer of #table into docs/carried-over-tests.md."
+
+	| page |
+	page := (WhatwgTestData directory parent / 'docs' / 'carried-over-tests.md') contents withInternalLineEndings.
+	self assert: (page includesSubstring: self table withInternalLineEndings)
 ]
 
 { #category : 'private' }
