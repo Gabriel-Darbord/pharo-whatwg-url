@@ -1,8 +1,9 @@
 # Speed
 
 The time to read an address, or its query as a list, grows with its length, and
-never with the square of its length, whatever the address has in it. This matters when the address comes
-from somebody else: one long address must not keep a program busy.
+never with the square of its length, whatever the address has in it. This
+matters when the address comes from somebody else: one long address must not keep
+a program busy.
 
 `WhatwgBenchmark new report`, in the group `Tools`, answers the tables below. It
 takes some minutes.
@@ -63,6 +64,43 @@ with the length and no more.
 
 The library sets no limit on the length, because the standard has none. A
 program that wants one checks the size of the string first.
+
+## Patterns
+
+`WhatwgPatternBenchmark new report`, in the group `Tools`, answers these two
+tables. They were measured on 24 December 2026 in Pharo 14, on the same laptop.
+
+To make a pattern costs much more than to match with it, so make it once. The
+matches are against a thousand different addresses that match, a hundred times
+each. A match of a string reads the address first: the third column is the time
+of this alone. When the program has a `WhatwgUrl` already, give it to `test:`.
+
+| Pattern | 1000 compilations | 100000 addresses, read | `test:` | `exec:` |
+| --- | --: | --: | --: | --: |
+| A path with one name | 141 ms | 189 ms | 523 ms | 799 ms |
+| A whole address, with a star and an optional name | 242 ms | 250 ms | 645 ms | 915 ms |
+| An international host and a query | 234 ms | 692 ms | 1.0 s | 1.2 s |
+| A regular expression | 169 ms | 195 ms | 544 ms | 827 ms |
+
+The next addresses match until their last character. This is the worst case for a
+pattern, because it tries every other way before it says no. The memory is all
+that one match asked for, with the reading of the address, and also what was free
+again before the end.
+
+| Path that does not match | Pattern | 50000 characters | Memory | 200000 characters | Memory |
+| --- | --- | --: | --: | --: | --: |
+| A star, then an end that is missing | `/*/end` | 11 ms | 19 MB | 45 ms | 76 MB |
+| A repeated name, then an end that is missing | `/:name*/end` | 16 ms | 26 MB | 67 ms | 101 MB |
+| Four stars | `/*-*-*-*x` | 41 ms | 369 kB | 163 ms | 2 MB |
+| Two repeated names, one after the other | `/{:a}*{:b}*x` | 83 ms | 13 MB | 332 ms | 52 MB |
+| A repeat in a repeat | `/((?:a+)+)b` | 34 ms | 366 kB | 137 ms | 2 MB |
+| Two ways for each character | `/((?:a\|a)*)b` | 49 ms | 13 MB | 197 ms | 52 MB |
+| A look at the rest, again and again: given up | `/((?:(?=a*b)a\|a)*)b` | 26 ms | 327 kB | 95 ms | 2 MB |
+| A back reference in a repeat: given up | `/((?:(?<x>a*)\k<x>)*)b` | 3 ms | 13 MB | 12 ms | 43 MB |
+| Two counted repeats of 50: given up | `/((?:(?:a\|aa){1,50}){1,50})b` | 1.9 s | 48 MB | 6.1 s | 213 MB |
+
+"Given up" is a `WhatwgRegExpLimitError`: see [Limits](patterns.md#limits). The
+time and the memory of every row grow with the length and no more.
 
 ## Memory
 

@@ -41,7 +41,8 @@ Metacello new
 
 It needs Pharo 13 or later and no other project. The tests and their data are
 not loaded. For the smallest part, `load: 'Core'` has everything but the
-encodings of old pages, Zinc and the inspector.
+encodings of old pages, Zinc and the inspector. For the patterns below,
+`load: #( 'default' 'Pattern' )`.
 
 ## Use it
 
@@ -70,16 +71,38 @@ url searchParams append: 'lang' value: 'fr'.
 url asString >>> 'https://example.org:8080/search?q=pharo&lang=fr'
 ```
 
+## Match with a pattern
+
+The package `WhatwgUrl-Pattern` is `URLPattern` of JavaScript, from the
+[URL Pattern Standard](https://urlpattern.spec.whatwg.org/). A service in Pharo
+and a client in JavaScript can use the same pattern, and get the same names:
+
+```smalltalk
+| pattern match |
+pattern := WhatwgUrlPattern from: 'https://bücher.example/books/:id/:format?'.
+match := pattern exec: 'https://xn--bcher-kva.example/books/a%2Fb'.
+{ match pathname at: 'id'. match pathname at: 'format' } >>> #( 'a%2Fb' nil )
+```
+
+A server such as [Teapot](https://github.com/zeroflag/Teapot) has patterns too,
+for its routes. They read the decoded path of a request and choose its action.
+Use them for that. A `WhatwgUrlPattern` matches the whole address, with its
+scheme, host, port, query and fragment, as a browser does. Use it when both
+sides must agree, or when the address is no request.
+[Patterns](docs/patterns.md) compares the two.
+
 ## What it does not do
 
 - It opens no connection and looks up no name. It does not say whether an
-  address is safe to open: a name can lead to any computer.
+  address is safe to open: a name can lead to any computer. A pattern that
+  matches does not say it either.
 - It does not say which part of a domain somebody can register: that needs the
   Public Suffix List.
 - It does not warn about two names that look alike, such as `a` in Latin and in
   Cyrillic.
-- It has no `URLPattern`, and no store for `blob:` addresses. These are in other
-  standards.
+- It has no store for `blob:` addresses. This is in another standard.
+- It does not compare two patterns, and does not make an address from a pattern.
+  These are proposals that are not in the standard.
 - It changes nothing in the image: no method of `String` or `ZnUrl` is added.
 
 ## Documentation
@@ -88,10 +111,13 @@ url asString >>> 'https://example.org:8080/search?q=pharo&lang=fr'
 - [Hosts](docs/hosts.md): domains, international names, IPv4 and IPv6.
 - [Queries and forms](docs/queries.md): the query as a list, percent encoding,
   and other encodings than UTF-8.
+- [Patterns](docs/patterns.md): match an address, read its parts by name, and
+  send a request to its handler.
 - [With Zinc](docs/zinc.md): from a `ZnUrl` and back, and what is lost.
 - [Tests](docs/tests.md): the official suites, the comparison with Node, and
   how to run them.
-- [Speed](docs/speed.md): a million addresses, long ones and hostile ones.
+- [Speed](docs/speed.md): a million addresses, long ones and hostile ones, and
+  the same for patterns.
 - [New versions of the standards](docs/standards.md): which versions the
   library follows, and how to take a new one.
 - [Changelog](CHANGELOG.md)

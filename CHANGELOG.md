@@ -13,3 +13,8 @@
   `application/x-www-form-urlencoded`.
 - Go to a `ZnUrl` and back.
 - Show the parts of an address in the inspector.
+- Match addresses with the patterns of the URL Pattern Standard, and read their
+  parts by name. The group `Pattern` has them, and is not loaded by default.
+- Evaluate the regular expressions of these patterns as ECMAScript does with the
+  flag `v`, in a time that is bounded.
+- Say in words, and in the inspector, why an address does not match a pattern.
