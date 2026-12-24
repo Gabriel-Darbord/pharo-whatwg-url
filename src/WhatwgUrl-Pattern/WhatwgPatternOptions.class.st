@@ -44,6 +44,12 @@ WhatwgPatternOptions class >> pathname [
 	^ self delimiter: '/' prefix: '/'
 ]
 
+{ #category : 'accessing' }
+WhatwgPatternOptions >> delimiter [
+
+	^ delimiter
+]
+
 { #category : 'initialization' }
 WhatwgPatternOptions >> delimiter: aString prefix: aPrefix [
 
@@ -69,6 +75,13 @@ WhatwgPatternOptions >> isPrefix: aString [
 	"An empty string is no prefix, also when I have none."
 
 	^ aString isNotEmpty and: [ aString = prefix ]
+]
+
+{ #category : 'testing' }
+WhatwgPatternOptions >> needsBracesFor: aPrefix [
+	"Would a group lose aPrefix without braces? My own prefix belongs to a group that is right after it."
+
+	^ aPrefix isNotEmpty and: [ (self isPrefix: aPrefix) not ]
 ]
 
 { #category : 'accessing' }

@@ -62,8 +62,7 @@ WhatwgPatternGroupPart >> name: aString [
 WhatwgPatternGroupPart >> needsBracesAfter: previous before: next options: options [
 	"Would I be read in another way without braces?"
 
-	suffix ifNotEmpty: [ ^ true ].
-	(prefix isNotEmpty and: [ (options isPrefix: prefix) not ]) ifTrue: [ ^ true ].
+	(suffix isNotEmpty or: [ options needsBracesFor: prefix ]) ifTrue: [ ^ true ].
 	(self takesTextAfterIt and: [ next isNotNil and: [ next looksLikeEndOfName ] ]) ifTrue: [ ^ true ].
 	^ prefix isEmpty and: [ previous isNotNil and: [ previous endsWithPrefixOf: options ] ]
 ]

@@ -68,7 +68,7 @@ WhatwgPatternCanonicalizer class >> password: aString [
 
 { #category : 'canonicalizing' }
 WhatwgPatternCanonicalizer class >> pathname: aString [
-	"A piece of a path without a slash at its beginning must not get one: the standard puts two characters there and takes them away again."
+	"A piece of a path without a slash at its beginning must not get one: the standard puts two characters there and takes them away again. Two dots in the piece can remove these characters, and the standard does not say what is left then. Answer nil, as Node refuses such a piece."
 
 	| isRooted path |
 	aString ifEmpty: [ ^ '' ].
@@ -79,9 +79,8 @@ WhatwgPatternCanonicalizer class >> pathname: aString [
 				          ifFalse: [ '/-' , aString ])
 		         into: self dummyUrl emptyPath
 		         state: #pathStartState) pathname.
-	^ isRooted
-		  ifTrue: [ path ]
-		  ifFalse: [ path allButFirst: 2 ]
+	isRooted ifTrue: [ ^ path ].
+	^ path size >= 2 ifTrue: [ path allButFirst: 2 ]
 ]
 
 { #category : 'canonicalizing' }

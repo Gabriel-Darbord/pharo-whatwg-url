@@ -28,6 +28,20 @@ WhatwgUrlPatternTest >> testAnAddressThatIsNotValid [
 	self should: [ all test: Dictionary new base: 'https://example.com' ] raise: WhatwgUrlPatternError
 ]
 
+{ #category : 'tests' }
+WhatwgUrlPatternTest >> testAnErrorInTheBaseHasNoPlace [
+	"The host of the base is right for its scheme, but a pattern has the host of an address of the web."
+
+	self
+		should: [ WhatwgUrlPattern from: { (#baseURL -> 'foo://%host/a') } asDictionary ]
+		raise: WhatwgUrlPatternError
+		withExceptionDo: [ :error |
+				self assert: error component equals: #hostname.
+				self assert: error input isNil.
+				self assert: error position isNil.
+				self assert: (error messageText includesSubstring: 'hostname') ]
+]
+
 { #category : 'tests - construction' }
 WhatwgUrlPatternTest >> testBase [
 
@@ -50,6 +64,18 @@ WhatwgUrlPatternTest >> testComponents [
 	self assert: pattern pathname equals: '/:id'.
 	self assert: pattern search equals: '*'.
 	self assert: pattern hashPart equals: '*'
+]
+
+{ #category : 'tests' }
+WhatwgUrlPatternTest >> testDotsThatRemoveTheBeginningOfAPiece [
+	"The piece of a path is read after two characters that the standard adds. Two dots can remove them."
+
+	| pattern |
+	self should: [ WhatwgUrlPattern from: { (#pathname -> '{a/..}?x') } asDictionary ] raise: WhatwgUrlPatternError.
+	pattern := WhatwgUrlPattern from: { (#pathname -> '*') } asDictionary.
+	self deny: (pattern test: { (#pathname -> 'a/..') } asDictionary).
+	self assert: (pattern exec: { (#pathname -> 'a/../b') } asDictionary) pathname input equals: ''.
+	self assert: (pattern exec: { (#pathname -> '../b') } asDictionary) pathname input equals: '../b'
 ]
 
 { #category : 'tests - construction' }

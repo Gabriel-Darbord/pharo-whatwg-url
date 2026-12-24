@@ -81,21 +81,33 @@ WhatwgUrlPattern class >> from: aStringOrDictionary ignoreCase: aBoolean [
 { #category : 'private' }
 WhatwgUrlPattern class >> initFrom: aStringOrDictionary base: aBaseUrlOrNil [
 
-	| init |
 	aStringOrDictionary isDictionary ifTrue: [
-		aBaseUrlOrNil ifNotNil: [ WhatwgUrlPatternError signal: 'a dictionary has its base in the key baseURL, and cannot get another one' ].
-		^ WhatwgPatternInit from: aStringOrDictionary ].
+			aBaseUrlOrNil ifNotNil: [
+				WhatwgUrlPatternError signal: 'a dictionary has its base in the key baseURL, and cannot get another one' ].
+			^ WhatwgPatternInit from: aStringOrDictionary ].
 	aStringOrDictionary isString ifFalse: [ WhatwgUrlPatternError signal: 'a pattern is a string or a dictionary' ].
-	init := WhatwgPatternConstructorParser parse: (WhatwgUtf8Encoding scalarValueString: aStringOrDictionary).
+	^ self
+		  initFrom: (WhatwgPatternConstructorParser parse: (WhatwgUtf8Encoding scalarValueString: aStringOrDictionary))
+		  of: aStringOrDictionary
+		  base: aBaseUrlOrNil
+]
+
+{ #category : 'private' }
+WhatwgUrlPattern class >> initFrom: anInit of: aString base: aBaseUrlOrNil [
+	"anInit has the components of aString. Give it its base."
+
 	aBaseUrlOrNil ifNotNil: [ :base |
-		| text |
-		text := self baseTextOf: base.
-		^ init at: #baseURL put: text location: (WhatwgPatternLocation component: #baseURL text: text offset: 0) ].
-	(init includes: #protocol) ifFalse: [
-		WhatwgUrlPatternError new
-			component: nil input: aStringOrDictionary position: nil reason: 'it has no protocol, and there is no base';
-			signal ].
-	^ init
+			| text |
+			text := self baseTextOf: base.
+			^ anInit at: #baseURL put: text location: (WhatwgPatternLocation component: #baseURL text: text offset: 0) ].
+	(anInit includes: #protocol) ifFalse: [
+			WhatwgUrlPatternError new
+				component: nil
+				input: aString
+				position: nil
+				reason: 'it has no protocol, and there is no base';
+				signal ].
+	^ anInit
 ]
 
 { #category : 'accessing' }

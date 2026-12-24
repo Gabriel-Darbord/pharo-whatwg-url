@@ -44,14 +44,14 @@ WhatwgPatternLocation >> component: aSymbol text: aString offset: anInteger [
 
 { #category : 'signalling' }
 WhatwgPatternLocation >> fail: aReason at: anInteger [
-	"Signal that the pattern cannot be read at its character anInteger."
+	"Signal that the pattern cannot be read at its character anInteger. What comes from the base has no text."
 
 	| position |
 	position := offset + anInteger.
 	^ WhatwgUrlPatternError new
 		  component: component
 		  input: text
-		  position: ((position between: 1 and: text size + 1) ifTrue: [ position ])
+		  position: ((text isNotNil and: [ position between: 1 and: text size + 1 ]) ifTrue: [ position ])
 		  reason: aReason;
 		  signal
 ]
