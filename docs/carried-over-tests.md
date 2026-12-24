@@ -8,10 +8,16 @@ are the text of the file, with its escapes.
 that this list is right. Its message `table` writes the rows.
 
 These files are not in the list, because they have no case of their own. They
-read a JSON file, and `WhatwgWptJsonTest` does the same with it:
-`IdnaTestV2.any.js`, `IdnaTestV2-removed.any.js`, `percent-encoding.window.js`,
-`toascii.window.js`, `url-constructor.any.js`, `url-origin.any.js` and
-`url-setters.any.js`.
+read a JSON file, or run another script:
+
+- `WhatwgWptJsonTest` does the same as `IdnaTestV2.any.js`,
+  `IdnaTestV2-removed.any.js`, `percent-encoding.window.js`,
+  `toascii.window.js`, `url-constructor.any.js`, `url-origin.any.js` and
+  `url-setters.any.js`.
+- `WhatwgWptPatternJsonTest` does the same as `urlpattern.any.js` and
+  `urlpatterntests.js`.
+- `urlpattern-hasregexpgroups.any.js` only runs
+  `urlpattern-hasregexpgroups-tests.js`, which is in the list.
 
 | File | Test | Method |
 | --- | --- | --- |
@@ -37,6 +43,18 @@ read a JSON file, and `WhatwgWptJsonTest` does the same with it:
 | `urlencoded-parser.any.js` | `URLSearchParams constructed with: ` | `WhatwgWptSearchParamsScriptTest>>#testUrlencodedParser` |
 | `urlencoded-parser.any.js` | `request.formData() with input: ` | `WhatwgWptSearchParamsScriptTest>>#testUrlencodedParserInRequest` |
 | `urlencoded-parser.any.js` | `response.formData() with input: ` | `WhatwgWptSearchParamsScriptTest>>#testUrlencodedParserInResponse` |
+| `urlpattern-constructor.any.js` | `Test constructor with undefined` | `WhatwgWptPatternScriptTest>>#testConstructorWithUndefined` |
+| `urlpattern-constructor.any.js` | `Test unclosed token` | `WhatwgWptPatternScriptTest>>#testUnclosedToken` |
+| `urlpattern-detached-frame-regexp.html` | `Anonymous regexp group via test() after the owning frame is detached` | `WhatwgWptPatternScriptTest>>#testRegExpGroupWithoutName` |
+| `urlpattern-detached-frame-regexp.html` | `Named regexp group matches after the owning frame is detached` | `WhatwgWptPatternScriptTest>>#testNamedRegExpGroup` |
+| `urlpattern-detached-frame-regexp.html` | `Non-matching regexp input returns null after the owning frame is detached` | `WhatwgWptPatternScriptTest>>#testNamedRegExpGroupThatDoesNotMatch` |
+| `urlpattern-detached-frame-regexp.html` | `Regexp groups across multiple components after the owning frame is detached` | `WhatwgWptPatternScriptTest>>#testRegExpGroupsInSeveralComponents` |
+| `urlpattern-empty-regexp-group.html` | `URLPattern accepts a non-empty regexp group '(a)'` | `WhatwgWptPatternScriptTest>>#testRegExpGroupThatIsNotEmpty` |
+| `urlpattern-empty-regexp-group.html` | `URLPattern rejects an empty regexp group '()' with a TypeError` | `WhatwgWptPatternScriptTest>>#testEmptyRegExpGroup` |
+| `urlpattern-hasregexpgroups-tests.js` | (no title) | `WhatwgWptPatternScriptTest>>#testHasRegExpGroups` |
+| `urlpattern-should-match-percent-encoded-username-and-password.html` | `exec() should return the percent-encoded username and password` | `WhatwgWptPatternScriptTest>>#testExecAnswersPercentEncodedCredentials` |
+| `urlpattern-should-match-percent-encoded-username-and-password.html` | `test() should match the percent-encoded password` | `WhatwgWptPatternScriptTest>>#testPasswordIsPercentEncoded` |
+| `urlpattern-should-match-percent-encoded-username-and-password.html` | `test() should match the percent-encoded username` | `WhatwgWptPatternScriptTest>>#testUsernameIsPercentEncoded` |
 | `urlsearchparams-append.any.js` | `Append empty strings` | `WhatwgWptSearchParamsScriptTest>>#testAppendEmptyStrings` |
 | `urlsearchparams-append.any.js` | `Append multiple` | `WhatwgWptSearchParamsScriptTest>>#testAppendMultiple` |
 | `urlsearchparams-append.any.js` | `Append null` | `WhatwgWptSearchParamsScriptTest>>#testAppendNull` |

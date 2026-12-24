@@ -26,11 +26,19 @@ WhatwgWptScriptCoverageTest >> cellOf: aTitle [
 ]
 
 { #category : 'private' }
+WhatwgWptScriptCoverageTest >> directories [
+	"The directories with scripts, as paths in data/."
+
+	^ #( 'wpt/url' 'wpt/urlpattern' 'wpt/urlpattern/resources' )
+]
+
+{ #category : 'private' }
 WhatwgWptScriptCoverageTest >> filesOverJson [
-	"These files have no case of their own: they run the cases of a JSON file, and WhatwgWptJsonTest does that."
+	"These files have no case of their own: they run the cases of a JSON file, or of another script. WhatwgWptJsonTest and WhatwgWptPatternJsonTest do that."
 
 	^ #( 'IdnaTestV2.any.js' 'IdnaTestV2-removed.any.js' 'percent-encoding.window.js' 'toascii.window.js' 'url-constructor.any.js'
-	     'url-origin.any.js' 'url-setters.any.js' )
+	     'url-origin.any.js' 'url-setters.any.js' 'urlpattern.any.js' 'urlpattern-hasregexpgroups.any.js'
+	     'urlpatterntests.js' )
 ]
 
 { #category : 'private' }
@@ -38,6 +46,18 @@ WhatwgWptScriptCoverageTest >> pragmasDo: aBlock [
 
 	WhatwgWptScriptTest allSubclassesDo: [ :class |
 		class methodsDo: [ :method | method pragmas select: [ :each | each selector = #wpt:title: ] thenDo: aBlock ] ]
+]
+
+{ #category : 'private' }
+WhatwgWptScriptCoverageTest >> scripts [
+	"Answer the path in data/ of each script, by its name."
+
+	| scripts |
+	scripts := Dictionary new.
+	self directories do: [ :directory |
+			(WhatwgTestData directory / directory) files do: [ :file |
+				(#( 'js' 'html' ) includes: file extension) ifTrue: [ scripts at: file basename put: directory , '/' , file basename ] ] ].
+	^ scripts
 ]
 
 { #category : 'private' }
@@ -63,11 +83,7 @@ WhatwgWptScriptCoverageTest >> table [
 { #category : 'tests' }
 WhatwgWptScriptCoverageTest >> testEveryFileIsKnown [
 
-	| files |
-	files := (WhatwgTestData directory / 'wpt' / 'url') files collect: [ :each | each basename ] as: Set.
-	self
-		assertCollection: (files select: [ :each | each endsWith: '.js' ])
-		hasSameElements: self filesOverJson , self carriedOver keys
+	self assertCollection: self scripts keys hasSameElements: self filesOverJson , self carriedOver keys
 ]
 
 { #category : 'tests' }
@@ -81,7 +97,7 @@ WhatwgWptScriptCoverageTest >> testEveryTestIsCarriedOver [
 			self assertCollection: titles hasSameElements: expected.
 			self assert: titles size equals: expected size.
 			count := count + titles size ].
-	self assert: count equals: 101
+	self assert: count equals: 113
 ]
 
 { #category : 'tests' }
@@ -98,10 +114,10 @@ WhatwgWptScriptCoverageTest >> titlesIn: aFileName [
 	"The title of a test is the string after the brace that closes its function. A test without a title gives an empty one."
 
 	| lines titles calls |
-	lines := (WhatwgTestData linesOf: 'wpt/url/' , aFileName) collect: [ :each | each trimBoth ].
+	lines := (WhatwgTestData linesOf: (self scripts at: aFileName)) collect: [ :each | each trimBoth ].
 	titles := lines
 		          select: [ :each | each size > 3 and: [ (each beginsWith: '}, ') and: [ '''"`' includes: each fourth ] ] ]
 		          thenCollect: [ :each | (each allButFirst: 4) copyUpTo: each fourth ].
-	calls := lines count: [ :each | (each includesSubstring: 'test(') and: [ (each includesSubstring: '.test(') not ] ].
+	calls := lines count: [ :each | #( 'test(' 'promise_test(' 'async_test(' ) anySatisfy: [ :call | each beginsWith: call ] ].
 	^ titles , (Array new: calls - titles size withAll: '')
 ]

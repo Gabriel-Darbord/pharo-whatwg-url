@@ -13,6 +13,7 @@ SmalltalkCISpec {
       'WhatwgUrl-Encodings-Tests',
       'WhatwgUrl-Zinc-Tests',
       'WhatwgUrl-Inspector-Tests',
+      'WhatwgUrl-Pattern-Tests',
       'WhatwgUrl-Conformance-Tests'
     ]
   }
