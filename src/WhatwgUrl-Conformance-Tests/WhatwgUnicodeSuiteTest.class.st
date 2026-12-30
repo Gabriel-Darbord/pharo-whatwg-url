@@ -148,15 +148,12 @@ WhatwgUnicodeSuiteTest >> testUnicodeVersion [
 	| version |
 	version := WhatwgUnicodeData unicodeVersion.
 	{
-		WhatwgUnicodeData.
-		WhatwgPatternUnicodeData } do: [ :class |
-			| methods |
-			methods := class class methods select: [ :each | each protocolName = 'generated' ].
-			self denyEmpty: methods.
-			methods do: [ :each |
+		(WhatwgUnicodeData -> #( propertiesData mappingsData decompositionsData unicodeVersion )).
+		(WhatwgPatternUnicodeData -> #( identifiersData membersData )) } do: [ :each |
+			each value do: [ :selector |
 					self
-						assert: (each sourceCode includesSubstring: ' from the data files of Unicode ' , version , '. ')
-						description: each printString , ' is not of Unicode ' , version ] ].
+						assert: ((each key class >> selector) sourceCode includesSubstring: ' from the data files of Unicode ' , version , '. ')
+						description: selector , ' is not of Unicode ' , version ] ].
 	self
 		assert: ((WhatwgTestData linesOf: 'unicode/IdnaTestV2.txt') detect: [ :each | each beginsWith: '# Version: ' ])
 		equals: '# Version: ' , version.

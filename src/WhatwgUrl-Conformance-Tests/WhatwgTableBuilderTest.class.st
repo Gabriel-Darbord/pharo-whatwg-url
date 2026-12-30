@@ -8,25 +8,29 @@ Class {
 	#superclass : 'TestCase',
 	#instVars : [
 		'directory',
-		'sources'
+		'definitions'
 	],
 	#category : 'WhatwgUrl-Conformance-Tests',
 	#package : 'WhatwgUrl-Conformance-Tests'
 }
 
 { #category : 'private' }
-WhatwgTableBuilderTest >> generatedSources [
-	"Answer the sources of the generated methods of each class."
+WhatwgTableBuilderTest >> methodDefinitions [
+	"Answer the class, the source and the protocol of each method on the class side of the target classes. A builder writes a method by its name, whatever its protocol is."
 
-	^ self targetClasses collect: [ :class |
-		  (class class methods select: [ :each | each protocolName = 'generated' ] thenCollect: [ :each | each sourceCode ]) sorted ]
+	^ self targetClasses flatCollect: [ :class |
+			  (class class methods sorted: [ :a :b | a selector <= b selector ]) asArray collect: [ :each |
+					  {
+						  class.
+						  each sourceCode.
+						  each protocolName } ] ]
 ]
 
 { #category : 'running' }
 WhatwgTableBuilderTest >> setUp [
 
 	super setUp.
-	sources := self generatedSources.
+	definitions := self methodDefinitions.
 	directory := FileSystem memory root.
 	self
 		write: '# Version: 1.0.0' , String lf , '0041 ; mapped ; 0061' to: 'IdnaMappingTable.txt';
@@ -51,7 +55,7 @@ WhatwgTableBuilderTest >> shouldNotBuildWith: aString [
 		raise: Error
 		whoseDescriptionIncludes: aString
 		description: 'No error with ' , aString.
-	self assert: self generatedSources equals: sources
+	self assert: self methodDefinitions equals: definitions
 ]
 
 { #category : 'private' }
@@ -64,12 +68,10 @@ WhatwgTableBuilderTest >> targetClasses [
 
 { #category : 'running' }
 WhatwgTableBuilderTest >> tearDown [
-	"When a test fails, the tables of the image may be those of my files."
+	"Put back each method that a test changed."
 
-	self generatedSources = sources ifFalse: [
-			self targetClasses with: sources do: [ :class :each |
-					each do: [ :source | class class compile: source classified: 'generated' ].
-					class reset ] ].
+	(definitions copyWithoutAll: self methodDefinitions) do: [ :each | each first class compile: each second classified: each third ].
+	self targetClasses do: [ :each | each reset ].
 	super tearDown
 ]
 
@@ -82,7 +84,7 @@ WhatwgTableBuilderTest >> testBuild [
 	self should: [ pattern build ] raise: AssertionFailure.
 	(WhatwgUnicodeTableBuilder new directory: directory) build.
 	self assert: WhatwgUnicodeData unicodeVersion equals: '1.0.0'.
-	self assert: self generatedSources second equals: sources second.
+	self assertEmpty: ((definitions copyWithoutAll: self methodDefinitions) reject: [ :each | each first = WhatwgUnicodeData ]).
 	pattern build.
 	self assertEmpty: pattern outdatedMethods
 ]
@@ -123,6 +125,18 @@ WhatwgTableBuilderTest >> testMissingFile [
 
 	(directory / 'DerivedCoreProperties.txt') delete.
 	self shouldNotBuildWith: 'DerivedCoreProperties.txt'
+]
+
+{ #category : 'tests' }
+WhatwgTableBuilderTest >> testTheTestsPutTheTablesBack [
+	"Also a table that somebody moved to another protocol."
+
+	| moved |
+	WhatwgUnicodeData class compile: (WhatwgUnicodeData class >> #mappingsData) sourceCode classified: 'accessing'.
+	moved := self methodDefinitions.
+	#( testBuild testBuildFrom ) do: [ :each |
+			self assert: (self class selector: each) run hasPassed.
+			self assert: self methodDefinitions equals: moved ]
 ]
 
 { #category : 'tests' }
