@@ -3,7 +3,9 @@ I write methods that have a table, from the files of a standard. The scripts in 
 
 	WhatwgUnicodeTableBuilder buildFrom: '/path/to/files' asFileReference
 
-Then run the tests, and export the package that has the methods.
+Then run the tests, and export the packages that have the methods.
+
+A builder works with its subclasses: the message above also writes the tables of WhatwgPatternTableBuilder, so that both are of one version of Unicode.
 
 #outdatedMethodsFrom: answers which methods are not what the files give: an empty array says that all is well.
 
@@ -21,11 +23,23 @@ Class {
 
 { #category : 'building' }
 WhatwgTableBuilder class >> buildFrom: aDirectory [
-	"Compile the generated methods from the files in aDirectory."
+	"Compile the generated methods from the files in aDirectory: mine and those of my subclasses, which read files of the same version."
 
-	self new
-		directory: aDirectory;
-		build
+	self concreteBuilders do: [ :each |
+			each new
+				directory: aDirectory;
+				build ]
+]
+
+{ #category : 'accessing' }
+WhatwgTableBuilder class >> concreteBuilders [
+	"Answer me and my subclasses, without those that are abstract. A superclass comes first: WhatwgPatternTableBuilder checks the version that its superclass wrote."
+
+	| builders |
+	builders := self subclasses flatCollect: [ :each | each concreteBuilders ].
+	^ self isAbstract
+		  ifTrue: [ builders ]
+		  ifFalse: [ { self } , builders ]
 ]
 
 { #category : 'testing' }
@@ -36,11 +50,12 @@ WhatwgTableBuilder class >> isAbstract [
 
 { #category : 'building' }
 WhatwgTableBuilder class >> outdatedMethodsFrom: aDirectory [
-	"Answer the selectors of the generated methods that the files of aDirectory would change."
+	"Answer the selectors of the generated methods that the files of aDirectory would change: mine and those of my subclasses."
 
-	^ self new
-		  directory: aDirectory;
-		  outdatedMethods
+	^ self concreteBuilders flatCollect: [ :each |
+			  each new
+				  directory: aDirectory;
+				  outdatedMethods ]
 ]
 
 { #category : 'building' }

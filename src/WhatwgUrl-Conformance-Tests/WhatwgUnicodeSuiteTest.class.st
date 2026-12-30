@@ -126,6 +126,18 @@ WhatwgUnicodeSuiteTest >> testNormalizationOfOtherCharacters [
 	self assertEmpty: changed
 ]
 
+{ #category : 'tests' }
+WhatwgUnicodeSuiteTest >> testUnicodeVersion [
+	"The mapping, the normalization and the files that test them must be of one version of Unicode."
+
+	| version |
+	version := WhatwgUnicodeData unicodeVersion.
+	self
+		assert: ((WhatwgTestData linesOf: 'unicode/IdnaTestV2.txt') detect: [ :each | each beginsWith: '# Version: ' ])
+		equals: '# Version: ' , version.
+	self assert: (WhatwgTestData linesOf: 'unicode/NormalizationTest.txt') first equals: '# NormalizationTest-' , version , '.txt'
+]
+
 { #category : 'private' }
 WhatwgUnicodeSuiteTest >> unescape: aString [
 	"The file writes some characters as \uXXXX or \x{XXXX}, and the empty string as two quotes."
