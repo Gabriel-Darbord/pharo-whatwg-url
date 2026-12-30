@@ -69,4 +69,6 @@ At its commit `90efb84d0519977eb7184de25575d34a8fa4c194`, it was tried on the
 `NormalizationTest.txt` of Unicode 18.0.0: one line of 20,171 failed, with
 U+11A7 after a Hangul syllable, which it takes away. So the library has a table
 of its own, `WhatwgNormalizer`, which passes the whole file. This also means
-that the library needs no other project.
+that the library needs no other project:
+[New versions of the standards](standards.md#why-the-tables-are-here) says what
+another one would cost.

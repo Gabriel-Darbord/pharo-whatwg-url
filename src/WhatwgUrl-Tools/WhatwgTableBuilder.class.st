@@ -3,7 +3,9 @@ I write methods that have a table, from the files of a standard. The scripts in 
 
 	WhatwgUnicodeTableBuilder buildFrom: '/path/to/files' asFileReference
 
-Then run the tests, and export the package that has the methods.
+Then run the tests, and export the packages that have the methods.
+
+A builder works with its subclasses: the message above also writes the tables of WhatwgPatternTableBuilder, so that both are of one version of Unicode.
 
 #outdatedMethodsFrom: answers which methods are not what the files give: an empty array says that all is well.
 
@@ -21,11 +23,19 @@ Class {
 
 { #category : 'building' }
 WhatwgTableBuilder class >> buildFrom: aDirectory [
-	"Compile the generated methods from the files in aDirectory."
+	"Compile the generated methods from the files in aDirectory: mine and those of my subclasses, which read files of the same version. All the files are read before the first method is compiled, so a file that is missing or wrong changes nothing."
 
-	self new
-		directory: aDirectory;
-		build
+	| builders sources |
+	builders := self concreteBuilders collect: [ :each | each new directory: aDirectory ].
+	sources := builders collect: [ :each | each sources ].
+	builders with: sources do: [ :each :itsSources | each install: itsSources ]
+]
+
+{ #category : 'accessing' }
+WhatwgTableBuilder class >> concreteBuilders [
+	"Answer me and my subclasses, without those that are abstract."
+
+	^ self withAllSubclasses asArray reject: [ :each | each isAbstract ]
 ]
 
 { #category : 'testing' }
@@ -36,19 +46,26 @@ WhatwgTableBuilder class >> isAbstract [
 
 { #category : 'building' }
 WhatwgTableBuilder class >> outdatedMethodsFrom: aDirectory [
-	"Answer the selectors of the generated methods that the files of aDirectory would change."
+	"Answer the selectors of the generated methods that the files of aDirectory would change: mine and those of my subclasses."
 
-	^ self new
-		  directory: aDirectory;
-		  outdatedMethods
+	^ self concreteBuilders flatCollect: [ :each |
+			  each new
+				  directory: aDirectory;
+				  outdatedMethods ]
 ]
 
 { #category : 'building' }
 WhatwgTableBuilder >> build [
+	"Compile the generated methods of my target class only. See the class side to build those of my subclasses too."
 
-	self values keysAndValuesDo: [ :selector :value |
-		self targetClass class compile: (self methodFor: selector returning: value) classified: 'generated' ].
-	self targetClass reset
+	self install: self sources
+]
+
+{ #category : 'building' }
+WhatwgTableBuilder >> checkFiles [
+	"Signal an error when the files are not of one version. A subclass whose files say their version does it."
+
+	
 ]
 
 { #category : 'reading' }
@@ -61,6 +78,14 @@ WhatwgTableBuilder >> codePointFrom: aString [
 WhatwgTableBuilder >> directory: aFileReference [
 
 	directory := aFileReference
+]
+
+{ #category : 'building' }
+WhatwgTableBuilder >> install: sources [
+	"Compile the generated methods. sources is what #sources answers."
+
+	sources do: [ :each | self targetClass class compile: each classified: 'generated' ].
+	self targetClass reset
 ]
 
 { #category : 'reading' }
@@ -101,9 +126,19 @@ WhatwgTableBuilder >> outdatedMethods [
 	"Compare the data and not their compressed form, which another version of Pharo can write in another way."
 
 	| tables |
+	self checkFiles.
 	tables := self tables.
 	^ tables keys asArray reject: [ :selector |
 		  (WhatwgCompactData bytesFrom: (self targetClass perform: selector)) = (tables at: selector) ]
+]
+
+{ #category : 'building' }
+WhatwgTableBuilder >> sources [
+	"Answer the source of each generated method."
+
+	self checkFiles.
+	^ Array streamContents: [ :out |
+		  self values keysAndValuesDo: [ :selector :value | out nextPut: (self methodFor: selector returning: value) ] ]
 ]
 
 { #category : 'building' }

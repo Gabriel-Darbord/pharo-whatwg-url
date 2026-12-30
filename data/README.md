@@ -6,7 +6,7 @@ These files are copies without a change. Each directory has the licence of its f
 | --- | --- | --- | --- | --- |
 | `wpt/url/` | The tests of `url/` in web-platform-tests | https://github.com/web-platform-tests/wpt | commit `6faa4afa3772a6c060d22f51b7fedc152202178c` | [3-Clause BSD](wpt/LICENSE.md) |
 | `wpt/urlpattern/` | The tests of `urlpattern/` in web-platform-tests, but those of the list below | https://github.com/web-platform-tests/wpt | commit `fd97e88ca51c1d3afcaa0c4084785619b47ad101` | [3-Clause BSD](wpt/LICENSE.md) |
-| `unicode/` | `IdnaTestV2.txt`, the test file of UTS #46 | https://www.unicode.org/Public/idna/latest/ | 18.0.0, read on 24 December 2026 | [Unicode License V3](unicode/LICENSE.txt) |
+| `unicode/` | `IdnaTestV2.txt`, the test file of UTS #46 | https://www.unicode.org/Public/18.0.0/idna/ | 18.0.0 | [Unicode License V3](unicode/LICENSE.txt) |
 | `unicode/` | `NormalizationTest.txt`, the test file of UAX #15 | https://www.unicode.org/Public/18.0.0/ucd/ | 18.0.0 | [Unicode License V3](unicode/LICENSE.txt) |
 
 These files of `urlpattern/` are not here:
