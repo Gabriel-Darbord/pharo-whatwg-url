@@ -54,6 +54,20 @@ WhatwgTableBuilder class >> outdatedMethodsFrom: aDirectory [
 				  outdatedMethods ]
 ]
 
+{ #category : 'building' }
+WhatwgTableBuilder >> build [
+	"Compile the generated methods of my target class only. See the class side to build those of my subclasses too."
+
+	self install: self sources
+]
+
+{ #category : 'building' }
+WhatwgTableBuilder >> checkFiles [
+	"Signal an error when the files are not of one version. A subclass whose files say their version does it."
+
+	
+]
+
 { #category : 'reading' }
 WhatwgTableBuilder >> codePointFrom: aString [
 
@@ -112,6 +126,7 @@ WhatwgTableBuilder >> outdatedMethods [
 	"Compare the data and not their compressed form, which another version of Pharo can write in another way."
 
 	| tables |
+	self checkFiles.
 	tables := self tables.
 	^ tables keys asArray reject: [ :selector |
 		  (WhatwgCompactData bytesFrom: (self targetClass perform: selector)) = (tables at: selector) ]
@@ -121,6 +136,7 @@ WhatwgTableBuilder >> outdatedMethods [
 WhatwgTableBuilder >> sources [
 	"Answer the source of each generated method."
 
+	self checkFiles.
 	^ Array streamContents: [ :out |
 		  self values keysAndValuesDo: [ :selector :value | out nextPut: (self methodFor: selector returning: value) ] ]
 ]

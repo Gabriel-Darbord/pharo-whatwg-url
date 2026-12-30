@@ -49,7 +49,8 @@ make any more, or miss a new one: see [Tests](tests.md#patterns-beside-node).
 
    This writes those of `WhatwgUnicodeData`, for the domains and the
    normalization, and those of `WhatwgPatternUnicodeData`, for the properties
-   that a regular expression can name. When a file is missing, it writes none.
+   that a regular expression can name. When a file is missing, or is not of the
+   same version as the others, it writes none.
 3. Run the tests, export the packages, and say it in `CHANGELOG.md`. The
    tests that count the cases say how many there are now. `testUnicodeVersion`
    fails when the tables and the test files are not of the same version.

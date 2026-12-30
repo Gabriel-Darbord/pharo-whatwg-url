@@ -5,6 +5,9 @@ I write the generated methods of WhatwgUnicodeData from the files of the Unicode
 - UnicodeData.txt gives the marks, the combining classes and the decompositions.
 - DerivedNormalizationProps.txt gives the characters that are always in the form NFC, and the decompositions that are no composition.
 - DerivedBidiClass.txt and DerivedJoiningType.txt give the properties for the rules on direction and on joiners.
+- DerivedGeneralCategory.txt only shows that UnicodeData.txt, which does not say its version, is of the same one.
+
+I refuse files that are not all of the version of the mapping table: see #checkFiles.
 "
 Class {
 	#name : 'WhatwgUnicodeTableBuilder',
@@ -15,6 +18,37 @@ Class {
 	#category : 'WhatwgUrl-Tools',
 	#package : 'WhatwgUrl-Tools'
 }
+
+{ #category : 'reading' }
+WhatwgUnicodeTableBuilder >> categories [
+	"Answer the General_Category of each code point, from the file that says its version."
+
+	| categories |
+	categories := Array new: 16r110000 withAll: 'Cn'.
+	self
+		fieldsOf: 'DerivedGeneralCategory.txt'
+		do: [ :first :last :fields | categories from: first + 1 to: last + 1 put: fields first ].
+	^ categories
+]
+
+{ #category : 'reading' }
+WhatwgUnicodeTableBuilder >> categoriesOfUnicodeData [
+	"The same from UnicodeData.txt."
+
+	| categories |
+	categories := Array new: 16r110000 withAll: 'Cn'.
+	self unicodeDataDo: [ :first :last :fields | categories from: first + 1 to: last + 1 put: fields third ].
+	^ categories
+]
+
+{ #category : 'building' }
+WhatwgUnicodeTableBuilder >> checkFiles [
+	"The files must be of the version that the mapping table says. UnicodeData.txt does not say its version, so its categories must be those of DerivedGeneralCategory.txt: a new version of Unicode has new characters."
+
+	self versionedFiles do: [ :each |
+		(self versionOf: each) = self version ifFalse: [ self error: each , ' is not of Unicode ' , self version ] ].
+	self categoriesOfUnicodeData = self categories ifFalse: [ self error: 'UnicodeData.txt is not of Unicode ' , self version ]
+]
 
 { #category : 'reading' }
 WhatwgUnicodeTableBuilder >> codePointsFrom: aString [
@@ -53,13 +87,6 @@ WhatwgUnicodeTableBuilder >> fieldsOf: aFileName do: aBlock [
 	"Evaluate aBlock with the first code point, the last one, and the fields after them, for each line of data."
 
 	(self linesOf: aFileName) do: [ :each | self parse: (each copyUpTo: $#) do: aBlock ]
-]
-
-{ #category : 'reading' }
-WhatwgUnicodeTableBuilder >> mappingVersion [
-	"The mapping table says its version in its first lines."
-
-	^ ((self linesOf: 'IdnaMappingTable.txt') detect: [ :each | each beginsWith: '# Version: ' ]) withoutPrefix: '# Version: '
 ]
 
 { #category : 'tables' }
@@ -253,7 +280,28 @@ WhatwgUnicodeTableBuilder >> values [
 WhatwgUnicodeTableBuilder >> version [
 	"Answer the version of Unicode that my files are of."
 
-	^ self mappingVersion
+	^ self versionOf: 'IdnaMappingTable.txt'
+]
+
+{ #category : 'reading' }
+WhatwgUnicodeTableBuilder >> versionOf: aFileName [
+	"A file says its version in the name that is its first line, or in a line of its own. emoji-data.txt can leave out the last zero, as in 17.0."
+
+	| lines title version |
+	lines := self linesOf: aFileName.
+	title := '# ' , (aFileName withoutSuffix: '.txt') , '-'.
+	(lines first beginsWith: title) ifTrue: [ ^ (lines first withoutPrefix: title) withoutSuffix: '.txt' ].
+	version := (lines detect: [ :each | each beginsWith: '# Version: ' ]) withoutPrefix: '# Version: '.
+	^ (version occurrencesOf: $.) = 1
+		  ifTrue: [ version , '.0' ]
+		  ifFalse: [ version ]
+]
+
+{ #category : 'accessing' }
+WhatwgUnicodeTableBuilder >> versionedFiles [
+	"Answer the files that say their version, without the mapping table."
+
+	^ #( 'DerivedNormalizationProps.txt' 'DerivedBidiClass.txt' 'DerivedJoiningType.txt' 'DerivedGeneralCategory.txt' )
 ]
 
 { #category : 'tables' }

@@ -19,6 +19,13 @@ WhatwgPatternTableBuilder class >> buildFrom: aDirectory [
 	self superclass buildFrom: aDirectory
 ]
 
+{ #category : 'building' }
+WhatwgPatternTableBuilder class >> outdatedMethodsFrom: aDirectory [
+	"Answer all the methods that #buildFrom: would change, so those of my superclass too."
+
+	^ self superclass outdatedMethodsFrom: aDirectory
+]
+
 { #category : 'reading' }
 WhatwgPatternTableBuilder >> aliasesOf: aProperty do: aBlock [
 	"Evaluate aBlock with the names of each value of a property, and with the short names of the values that it is made of."
@@ -61,6 +68,14 @@ WhatwgPatternTableBuilder >> bitsFrom: firstCodePoint to: lastCodePoint [
 	self targetClass members withIndexDo: [ :each :index |
 		(each between: firstCodePoint and: lastCodePoint) ifTrue: [ result := result bitOr: (1 bitShift: index - 1) ] ].
 	^ result
+]
+
+{ #category : 'building' }
+WhatwgPatternTableBuilder >> build [
+	"This leaves the methods of WhatwgUnicodeData as they are, so they must be of the same version."
+
+	self assert: self version = WhatwgUnicodeData unicodeVersion.
+	super build
 ]
 
 { #category : 'accessing' }
@@ -127,19 +142,17 @@ WhatwgPatternTableBuilder >> targetClass [
 
 { #category : 'building' }
 WhatwgPatternTableBuilder >> values [
-	"The version is the one of WhatwgUnicodeData, which comes from the same files: check it, and write no method for it."
+	"The version is the one of WhatwgUnicodeData, which comes from the same files: write no method for it."
 
-	self assert: self version = self mappingVersion.
 	^ super values
 		  removeKey: #unicodeVersion;
 		  yourself
 ]
 
-{ #category : 'reading' }
-WhatwgPatternTableBuilder >> version [
-	"Each file says its version in its first line."
+{ #category : 'accessing' }
+WhatwgPatternTableBuilder >> versionedFiles [
 
-	^ ((self linesOf: 'DerivedCoreProperties.txt') first withoutPrefix: '# DerivedCoreProperties-') withoutSuffix: '.txt'
+	^ super versionedFiles , #( 'PropertyValueAliases.txt' 'Scripts.txt' 'ScriptExtensions.txt' ) , self filesOfBinaryProperties
 ]
 
 { #category : 'tables' }
