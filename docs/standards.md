@@ -59,3 +59,31 @@ answers an empty array when the methods are what the files give.
 ## Encodings
 
 The same, with `scripts/encodings.sh` and `WhatwgEncodingIndexBuilder`.
+
+## Why the tables are here
+
+Two other projects have the same tables. Each one was tried in place of the
+tables of this library, in December 2026, with Pharo 14. Both times the answer
+was no.
+
+| | Normalization | Old encodings |
+| --- | --- | --- |
+| Project | [pharo-unicode-segmentation](https://github.com/Gabriel-Darbord/pharo-unicode-segmentation), group `Normalization` | [pharo-encoding](https://github.com/Gabriel-Darbord/pharo-encoding), group `Core` |
+| Commit | `17a861810000a7e0b3ff252dc3c63a12c82d96fb` | `8cf13da696e6ee6ae82cac597e9775de33076dc3` |
+| Lines that go away here | 323 | 1,770 |
+| Lines to load instead | 671 | 5,499 |
+| Time to load the default group, 285 ms without it | 331 ms | 416 ms |
+| Size of the image | 74 kB more | 290 kB more |
+| Speed | the same, but the first international host takes 32 ms and not 17 ms | the same, and a long query in an old encoding takes up to a fifth less |
+
+- **Normalization**: `WhatwgUrl-Core` would not load alone any more, for few
+  lines. A new version of Unicode would also have to wait for the other project,
+  because the normalization and the table of UTS #46 must be of the same
+  version.
+- **Old encodings**: much code would go away here, but three times as much would
+  come with the other project, which also decodes. This library only encodes. It
+  would also need a message that the other project keeps private, to write the
+  characters that an encoding does not have.
+
+Look at this again if one of the projects gets a smaller group, with only the
+form NFC or only the encoders.
