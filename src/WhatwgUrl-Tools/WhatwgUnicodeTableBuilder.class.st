@@ -55,6 +55,13 @@ WhatwgUnicodeTableBuilder >> fieldsOf: aFileName do: aBlock [
 	(self linesOf: aFileName) do: [ :each | self parse: (each copyUpTo: $#) do: aBlock ]
 ]
 
+{ #category : 'reading' }
+WhatwgUnicodeTableBuilder >> mappingVersion [
+	"The mapping table says its version in its first lines."
+
+	^ ((self linesOf: 'IdnaMappingTable.txt') detect: [ :each | each beginsWith: '# Version: ' ]) withoutPrefix: '# Version: '
+]
+
 { #category : 'tables' }
 WhatwgUnicodeTableBuilder >> mappingsTable [
 	"The form that WhatwgUnicodeData>>#readMappings: reads."
@@ -244,9 +251,9 @@ WhatwgUnicodeTableBuilder >> values [
 
 { #category : 'reading' }
 WhatwgUnicodeTableBuilder >> version [
-	"The mapping table says its version in its first lines."
+	"Answer the version of Unicode that my files are of."
 
-	^ ((self linesOf: 'IdnaMappingTable.txt') detect: [ :each | each beginsWith: '# Version: ' ]) withoutPrefix: '# Version: '
+	^ self mappingVersion
 ]
 
 { #category : 'tables' }

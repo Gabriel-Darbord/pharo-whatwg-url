@@ -23,23 +23,19 @@ Class {
 
 { #category : 'building' }
 WhatwgTableBuilder class >> buildFrom: aDirectory [
-	"Compile the generated methods from the files in aDirectory: mine and those of my subclasses, which read files of the same version."
+	"Compile the generated methods from the files in aDirectory: mine and those of my subclasses, which read files of the same version. All the files are read before the first method is compiled, so a file that is missing or wrong changes nothing."
 
-	self concreteBuilders do: [ :each |
-			each new
-				directory: aDirectory;
-				build ]
+	| builders sources |
+	builders := self concreteBuilders collect: [ :each | each new directory: aDirectory ].
+	sources := builders collect: [ :each | each sources ].
+	builders with: sources do: [ :each :itsSources | each install: itsSources ]
 ]
 
 { #category : 'accessing' }
 WhatwgTableBuilder class >> concreteBuilders [
-	"Answer me and my subclasses, without those that are abstract. A superclass comes first: WhatwgPatternTableBuilder checks the version that its superclass wrote."
+	"Answer me and my subclasses, without those that are abstract."
 
-	| builders |
-	builders := self subclasses flatCollect: [ :each | each concreteBuilders ].
-	^ self isAbstract
-		  ifTrue: [ builders ]
-		  ifFalse: [ { self } , builders ]
+	^ self withAllSubclasses asArray reject: [ :each | each isAbstract ]
 ]
 
 { #category : 'testing' }
@@ -58,14 +54,6 @@ WhatwgTableBuilder class >> outdatedMethodsFrom: aDirectory [
 				  outdatedMethods ]
 ]
 
-{ #category : 'building' }
-WhatwgTableBuilder >> build [
-
-	self values keysAndValuesDo: [ :selector :value |
-		self targetClass class compile: (self methodFor: selector returning: value) classified: 'generated' ].
-	self targetClass reset
-]
-
 { #category : 'reading' }
 WhatwgTableBuilder >> codePointFrom: aString [
 
@@ -76,6 +64,14 @@ WhatwgTableBuilder >> codePointFrom: aString [
 WhatwgTableBuilder >> directory: aFileReference [
 
 	directory := aFileReference
+]
+
+{ #category : 'building' }
+WhatwgTableBuilder >> install: sources [
+	"Compile the generated methods. sources is what #sources answers."
+
+	sources do: [ :each | self targetClass class compile: each classified: 'generated' ].
+	self targetClass reset
 ]
 
 { #category : 'reading' }
@@ -119,6 +115,14 @@ WhatwgTableBuilder >> outdatedMethods [
 	tables := self tables.
 	^ tables keys asArray reject: [ :selector |
 		  (WhatwgCompactData bytesFrom: (self targetClass perform: selector)) = (tables at: selector) ]
+]
+
+{ #category : 'building' }
+WhatwgTableBuilder >> sources [
+	"Answer the source of each generated method."
+
+	^ Array streamContents: [ :out |
+		  self values keysAndValuesDo: [ :selector :value | out nextPut: (self methodFor: selector returning: value) ] ]
 ]
 
 { #category : 'building' }

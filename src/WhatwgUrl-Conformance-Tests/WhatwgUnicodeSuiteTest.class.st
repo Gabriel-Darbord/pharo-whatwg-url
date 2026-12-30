@@ -67,6 +67,21 @@ WhatwgUnicodeSuiteTest >> stringOf: codePoints [
 ]
 
 { #category : 'tests' }
+WhatwgUnicodeSuiteTest >> testEveryMappedCharacterHasItsMapping [
+	"The statuses and the mappings are in two tables. A character that is mapped or a deviation in the first one must be in the second."
+
+	| data |
+	data := WhatwgUnicodeData current.
+	self assertEmpty: ((0 to: 16r10FFFF) select: [ :each |
+				 (#( 2 4 ) includes: (data statusOf: each)) and: [
+						 [
+							 data mappingOf: each.
+							 false ]
+							 on: KeyNotFound
+							 do: [ :error | error return: true ] ] ])
+]
+
+{ #category : 'tests' }
 WhatwgUnicodeSuiteTest >> testIdnaToAscii [
 	"IdnaTestV2.txt, columns 4 and 5."
 
@@ -128,10 +143,20 @@ WhatwgUnicodeSuiteTest >> testNormalizationOfOtherCharacters [
 
 { #category : 'tests' }
 WhatwgUnicodeSuiteTest >> testUnicodeVersion [
-	"The mapping, the normalization and the files that test them must be of one version of Unicode."
+	"Each generated method, and each file that tests them, must be of one version of Unicode. A generated method says its version in its comment."
 
 	| version |
 	version := WhatwgUnicodeData unicodeVersion.
+	{
+		WhatwgUnicodeData.
+		WhatwgPatternUnicodeData } do: [ :class |
+			| methods |
+			methods := class class methods select: [ :each | each protocolName = 'generated' ].
+			self denyEmpty: methods.
+			methods do: [ :each |
+					self
+						assert: (each sourceCode includesSubstring: ' from the data files of Unicode ' , version , '. ')
+						description: each printString , ' is not of Unicode ' , version ] ].
 	self
 		assert: ((WhatwgTestData linesOf: 'unicode/IdnaTestV2.txt') detect: [ :each | each beginsWith: '# Version: ' ])
 		equals: '# Version: ' , version.

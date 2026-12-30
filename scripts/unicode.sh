@@ -18,6 +18,10 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 sums="$root/scripts/unicode.sha256"
 target="${1:?the directory for the files}"
 wanted="${2:-$version}"
+if ! [[ "$wanted" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+	echo "not a full version, such as 18.0.0: $wanted" >&2
+	exit 1
+fi
 mkdir -p "$target"
 cd "$target"
 paths=(idna/IdnaMappingTable.txt ucd/UnicodeData.txt ucd/DerivedNormalizationProps.txt

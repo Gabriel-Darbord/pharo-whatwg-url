@@ -49,7 +49,7 @@ make any more, or miss a new one: see [Tests](tests.md#patterns-beside-node).
 
    This writes those of `WhatwgUnicodeData`, for the domains and the
    normalization, and those of `WhatwgPatternUnicodeData`, for the properties
-   that a regular expression can name.
+   that a regular expression can name. When a file is missing, it writes none.
 3. Run the tests, export the packages, and say it in `CHANGELOG.md`. The
    tests that count the cases say how many there are now. `testUnicodeVersion`
    fails when the tables and the test files are not of the same version.
@@ -62,7 +62,7 @@ answers an empty array when the methods are what the files give.
 ## Encodings
 
 The same three steps, with `scripts/encodings.sh`, the new commit of
-[whatwg/encoding](https://github.com/whatwg/encoding), and
+[whatwg/encoding](https://github.com/whatwg/encoding) in full, and
 `WhatwgEncodingIndexBuilder`. The labels, and the encodings that have no index,
 are in the classes: compare them with the text of the standard.
 

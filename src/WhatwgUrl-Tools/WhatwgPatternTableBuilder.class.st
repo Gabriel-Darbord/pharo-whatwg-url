@@ -12,6 +12,13 @@ Class {
 	#package : 'WhatwgUrl-Tools'
 }
 
+{ #category : 'building' }
+WhatwgPatternTableBuilder class >> buildFrom: aDirectory [
+	"My tables and those of my superclass must be of one version of Unicode, so nobody can build mine alone."
+
+	self superclass buildFrom: aDirectory
+]
+
 { #category : 'reading' }
 WhatwgPatternTableBuilder >> aliasesOf: aProperty do: aBlock [
 	"Evaluate aBlock with the names of each value of a property, and with the short names of the values that it is made of."
@@ -120,9 +127,9 @@ WhatwgPatternTableBuilder >> targetClass [
 
 { #category : 'building' }
 WhatwgPatternTableBuilder >> values [
-	"The version is the one of WhatwgUnicodeData, which comes from the same script: check it, and write no method for it."
+	"The version is the one of WhatwgUnicodeData, which comes from the same files: check it, and write no method for it."
 
-	self assert: self version = WhatwgUnicodeData unicodeVersion.
+	self assert: self version = self mappingVersion.
 	^ super values
 		  removeKey: #unicodeVersion;
 		  yourself

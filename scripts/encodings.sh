@@ -18,6 +18,10 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 sums="$root/scripts/encodings.sha256"
 target="${1:?the directory for the files}"
 wanted="${2:-$commit}"
+if ! [[ "$wanted" =~ ^[0-9a-f]{40}$ ]]; then
+	echo "not a full commit, of 40 hexadecimal digits: $wanted" >&2
+	exit 1
+fi
 mkdir -p "$target"
 cd "$target"
 files=()
